@@ -5,6 +5,7 @@
   "base_repository": "Seeed-Projects/reBot-DevArm",
   "base_commit": "198711e167e01c3ec6f81220d2b8b9acb08c8751",
   "camera_provenance": "Camera/source.json",
+  "soft_gripper_provenance": "Soft_Gripper/source.json",
   "sources": {
     "RS": {
       "repository": "Yang-Ci/ReBot_Arm_DigitalTwin_RS",

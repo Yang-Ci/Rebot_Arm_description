@@ -13,6 +13,9 @@
 | 用于 RViz、MoveIt 或网页 | [urdf/ReBot_Arm_RS.urdf](urdf/ReBot_Arm_RS.urdf) | 40 个显示网格也用作表面碰撞。保留网格相对路径与大小写 |
 | 计算正解和动力学 | [tools/pinocchio_model.py](tools/pinocchio_model.py) | 六轴加两指，`nq = nv = 8` |
 | 切换腕部相机 | [tools/wrist_cameras.py](tools/wrist_cameras.py) | 联动切换外观、碰撞体和 `wrist_rgb` 光学位姿 |
+| 使用柔性夹爪 | [URDF](urdf/ReBot_Arm_RS_soft_gripper.urdf) · [MuJoCo](mjcf/rs_arm_soft_gripper.xml) · [抓取场景](mjcf/rs_grasp_scene_soft_gripper.xml) | 替换指端与接触面，保留滑块、齿条和小齿轮 |
+
+[柔性夹爪](../Soft_Gripper/README.md)的安装座、夹指和碰撞分片随 [meshes/soft_gripper/](meshes/soft_gripper/) 分发。以下质量和开度数据针对标准夹爪。柔性版以未受力的刚体形状表示，零位指尖间隙约 3.87 mm，继承的质量、惯量与 TCP 参考点尚未针对换装标定。
 
 ## 快速试用
 
@@ -107,7 +110,7 @@ flowchart TD
 
 ```bash
 python3 tools/build_rs_finishes.py --check
-python3 -m pip install mujoco numpy scipy pytest
+python3 -m pip install mujoco==4.2.0 numpy scipy pytest
 python3 -m pytest -q tests
 ```
 
@@ -118,5 +121,7 @@ python3 -m pip install cadquery-ocp-novtk==8.0.1.1.0 numpy scipy pycollada
 python3 tools/build_rs_finishes.py /path/to/reBot_B601_RS_v1.0_20260625.step --check
 python3 tools/build_wrist_cameras.py --check
 ```
+
+CAD 和相机重建会逐字节比较文件。系统和数值库不同，可能产生共面三角形对角线、面顺序或浮点末位差异。检查已分发文件的原始哈希时，在仓库根目录运行 `python3 tools/verify_models.py`。
 
 旧版的 `meshes/shared/` 和 `meshes/mujoco_collision/` 已由分色网格和碰撞 XML 取代。相机配置迁至 [config/wrist_cameras.json](config/wrist_cameras.json)。升级时整目录替换，外部代码按关节名称读写，不要继续假设旧版 `qpos` 长度。完整仓库还可运行[跨型号校验](../README.md#mujoco)。

@@ -7,11 +7,20 @@
   </strong>
 </p>
 
-`Rebot_Arm_description/` collects the URDF, MJCF and STL resources currently used by the B601-RS and B601-DM, together with 32×32 UVC (ET-S231), D405, D435i and Gemini 2 wrist camera assemblies, for reuse in Web applications, RViz, ROS 2, MuJoCo, and other robotics projects.
+Choose **standard or soft fingers for the B601-RS and B601-DM**. Each arm directory contains the complete URDF, MuJoCo models and meshes. Copy `RS/` or `DM/` with its relative paths intact.
 
-[B601-RS model and examples](RS/README.md) · [B601-DM model](DM/README.md) · [Standalone cameras](Camera/README.md)
+| Standard gripper · B601-RS | Soft gripper · B601-RS |
+| :---: | :---: |
+| [![Standard fingers with 25 mm of slide travel per side](RS/images/rs-standard-gripper.jpg)](RS/urdf/ReBot_Arm_RS.urdf) | [![Soft fingers with 25 mm of slide travel per side](Soft_Gripper/images/rs-soft-gripper.jpg)](Soft_Gripper/README.md#using-the-soft-gripper) |
 
-Each directory can be copied independently. Keep the relative paths within the selected package. Applications must explicitly select the new model. See [Sources and synchronization](#sources-and-synchronization).
+| Arm | Standard fingers | Soft fingers |
+| --- | --- | --- |
+| [B601-RS](RS/README.md) | [URDF](RS/urdf/ReBot_Arm_RS.urdf) · [MuJoCo](RS/mjcf/rs_arm.xml) · [Grasp scene](RS/mjcf/rs_grasp_scene.xml) | [URDF](RS/urdf/ReBot_Arm_RS_soft_gripper.urdf) · [MuJoCo](RS/mjcf/rs_arm_soft_gripper.xml) · [Grasp scene](RS/mjcf/rs_grasp_scene_soft_gripper.xml) |
+| [B601-DM](DM/README.md) | [URDF](DM/urdf/ReBot_Arm_DM.urdf) · [MuJoCo](DM/mjcf/rebotarm_b601_colored.xml) | [URDF](DM/urdf/ReBot_Arm_DM_soft_gripper.urdf) · [MuJoCo](DM/mjcf/rebotarm_b601_soft_gripper.xml) |
+
+[Soft gripper guide](Soft_Gripper/README.md#using-the-soft-gripper) · [Mount STEP](Soft_Gripper/source/Soft_Gripper_Mount.step) · [Finger STEP](Soft_Gripper/source/Soft_Gripper_Finger.step) · [Wrist cameras](Camera/README.md)
+
+Both views show 25 mm of travel per slide. The soft kit uses unloaded geometry, rigid contacts and the standard inertials and TCP reference. At zero travel, the nominal tip gap is about 3.8 mm. Deformation, kit dynamics and hardware clearances have not been measured.
 
 ## Directory structure
 
@@ -22,7 +31,11 @@ Rebot_Arm_description/
 ├── source.json               # origin and SHA-256 digests of distributed resources
 ├── tools/
 │   ├── verify_models.py      # reference, hash and optional MuJoCo checks
-│   └── rviz_urdf_compat.py  # ROS 2 Jazzy RViz multi-material compatibility helper
+│   ├── rviz_urdf_compat.py  # ROS 2 Jazzy RViz multi-material compatibility helper
+│   ├── build_soft_gripper.py # generate both soft-gripper arm variants
+│   └── soft_gripper_cad.py   # rebuild kit geometry from STEP
+├── tests/                    # soft gripper motion and contact tests
+├── Soft_Gripper/             # shared STEP, metric meshes, previews and provenance
 ├── Camera/
 │   ├── README.md             # 简体中文 / English
 │   ├── images/               # MuJoCo screenshots
@@ -35,11 +48,12 @@ Rebot_Arm_description/
 │   └── scripts/              # offline URDF regeneration
 ├── RS/
 │   ├── README.md / README_zh.md
-│   ├── urdf/                 # ReBot_Arm_RS.urdf and original SolidWorks CSV
+│   ├── urdf/                 # both finger variants and original SolidWorks CSV
 │   ├── mjcf/                 # arm, scene and wrist XML fragments
 │   ├── config/               # joints, inertias, STEP manifest and camera configuration
 │   ├── meshes/
 │   │   ├── visual/           # 42 assembly-based colour meshes
+│   │   ├── soft_gripper/    # mount, finger and contact hulls
 │   │   └── collision/        # hull XML for the arm, gripper and cameras
 │   ├── cameras/              # four wrist assemblies, STL/OBJ meshes and textures
 │   ├── tools/                # export, loading and collision checks
@@ -52,11 +66,13 @@ Rebot_Arm_description/
     ├── README_en.md
     ├── mjcf/                 # colored, STL, kinematic and simple XML
     ├── urdf/
-    │   └── ReBot_Arm_DM.urdf
+    │   ├── ReBot_Arm_DM.urdf
+    │   └── ReBot_Arm_DM_soft_gripper.urdf
     └── meshes/
         ├── visual/             # 30 meshes: DM rendering and colors only
         ├── collision/          # 10 meshes: DM URDF collisions only
         ├── shared/             # 4 meshes: shared by DM rendering and MuJoCo collision
+        ├── soft_gripper/       # same soft kit as RS
         └── mujoco_collision/   # 6 meshes: DM MuJoCo finger collisions only
 ```
 
@@ -66,7 +82,7 @@ The standalone [Camera/](Camera/README.md) package contains mounting poses, Xacr
 
 RS [visual/](RS/meshes/visual/) meshes are shared by URDF and MuJoCo, with 40 of them also providing URDF collision surfaces. MuJoCo loads separate convex hulls from XML in [collision/](RS/meshes/collision/). DM retains the `visual/`, `collision/`, `shared/` and `mujoco_collision/` categories.
 
-## RS and DM comparison
+## Standard RS and DM models
 
 The current RS URDF uses measured masses and centers of mass. The model totals 6.5503 kg. Each gripper finger weighs 55.9 g and has 0–50 mm of travel. [URDF source](RS/urdf/ReBot_Arm_RS.urdf)
 
@@ -169,6 +185,9 @@ Open any entry point below in MuJoCo. Copy the complete `RS/` or `DM/` package, 
 | --- | --- | --- |
 | RS | [rs_arm.xml](RS/mjcf/rs_arm.xml) | Six axes, rack-and-pinion gripper, wrist cameras and contact hulls |
 | RS | [rs_grasp_scene.xml](RS/mjcf/rs_grasp_scene.xml) | Includes `rs_arm.xml`; adds grasp objects and an overhead camera |
+| RS | [rs_arm_soft_gripper.xml](RS/mjcf/rs_arm_soft_gripper.xml) | Soft fingers, mounts and segmented contact hulls |
+| RS | [rs_grasp_scene_soft_gripper.xml](RS/mjcf/rs_grasp_scene_soft_gripper.xml) | Soft gripper with grasp objects |
+| DM | [rebotarm_b601_soft_gripper.xml](DM/mjcf/rebotarm_b601_soft_gripper.xml) | DM scene with soft fingers |
 | DM | [rebotarm_b601_colored.xml](DM/mjcf/rebotarm_b601_colored.xml) | Default colored model and grasp scene |
 | DM | [rebotarm_b601_stl.xml](DM/mjcf/rebotarm_b601_stl.xml) | Existing single-material STL model |
 | DM | [rebotarm_b601_kinematic.xml](DM/mjcf/rebotarm_b601_kinematic.xml) | Existing primitive-geometry kinematic model |
@@ -192,17 +211,21 @@ Validate paths and pinned file hashes from the repository root:
 
 ```bash
 python3 tools/verify_models.py
-# Optional: also load and step all six models (requires mujoco and numpy).
+python3 tools/build_soft_gripper.py --check
+# Optional: also load and step all nine models (requires mujoco and numpy).
 python3 tools/verify_models.py --mujoco
+python3 -m pytest -q RS/tests tests
 ```
 
-The standard check covers hashes, URDF meshes, nested MJCF includes, textures, masses, inertia tensors, joint limits and gripper coupling. It also compares the four standalone camera assemblies and their previews with the copies in RS. With `--mujoco` it also loads all six entry points, steps each model 200 times and checks that the states remain finite.
+The standard check covers hashes, URDF meshes, nested MJCF includes, textures, masses, inertia tensors, joint limits and gripper coupling. It also compares the four standalone camera assemblies and their previews with the copies in RS. With `--mujoco` it also loads all nine entry points, steps each model 200 times and checks that the states remain finite.
+
+The regression suite uses MuJoCo 4.2.0, NumPy, SciPy, pytest and optionally Pinocchio 3.9.0. Use MuJoCo 4.2.0 for the clearance tests. Version 3.8.1 returned zero in some near-contact distance queries. See the [kit guide](Soft_Gripper/README.md#using-the-soft-gripper) for the source files and rebuild steps.
 
 ## Modification and synchronization rules
 
 1. Edit [rs_model.json](RS/config/rs_model.json) to adjust RS joints, inertia or finishes. Export URDF and MJCF from this shared configuration.
 2. After changing joint frames or the home assembly, rebuild link-local geometry and collisions from STEP. See [Updating and checking the package](RS/README.md#updating-and-checking-the-package).
-3. After gripper or camera changes, check travel, contact, grasp and release, camera switching and optical frames.
+3. After a standard model update, re-export the soft variants with `python3 tools/build_soft_gripper.py`. After gripper or camera changes, check travel, contact, grasp and release, camera switching and optical frames.
 4. Before distributing, check filename case, provenance and hashes, then run the verification commands above for both arms.
 
 ## Sources and synchronization

@@ -7,11 +7,20 @@
   </strong>
 </p>
 
-`Rebot_Arm_description/` 汇总了 B601-RS 与 B601-DM 当前使用的 URDF、MJCF、STL，以及 32×32 UVC（ET-S231）、D405、D435i、Gemini 2 腕部相机装配资源，供 Web、RViz、ROS 2、MuJoCo 或其他机器人项目复用。
+本仓库提供 **B601-RS 和 B601-DM 的标准夹爪与柔性夹爪**，包含整臂 URDF、MuJoCo 场景、STL 网格和四款腕部相机。复制对应的完整 `RS/` 或 `DM/` 目录即可使用，保留文件之间的相对路径。
 
-[B601-RS 模型与示例](RS/README_zh.md) · [B601-DM 模型](DM/README_zh.md) · [独立相机装配](Camera/README.md)
+| 标准夹爪 · B601-RS | 柔性夹爪 · B601-RS |
+| :---: | :---: |
+| [![标准夹爪，单侧滑块位移 25 mm](RS/images/rs-standard-gripper.jpg)](RS/urdf/ReBot_Arm_RS.urdf) | [![柔性夹爪，单侧滑块位移 25 mm](Soft_Gripper/images/rs-soft-gripper.jpg)](Soft_Gripper/README.md) |
 
-三个目录都可单独复制。保留所选型号下的相对路径。已有程序需要显式切换到本目录的模型，参见[来源与同步](#来源与同步)。
+| 机械臂 | 标准夹爪 | 柔性夹爪 |
+| --- | --- | --- |
+| [B601-RS](RS/README_zh.md) | [URDF](RS/urdf/ReBot_Arm_RS.urdf) · [MuJoCo](RS/mjcf/rs_arm.xml) · [抓取场景](RS/mjcf/rs_grasp_scene.xml) | [URDF](RS/urdf/ReBot_Arm_RS_soft_gripper.urdf) · [MuJoCo](RS/mjcf/rs_arm_soft_gripper.xml) · [抓取场景](RS/mjcf/rs_grasp_scene_soft_gripper.xml) |
+| [B601-DM](DM/README_zh.md) | [URDF](DM/urdf/ReBot_Arm_DM.urdf) · [MuJoCo](DM/mjcf/rebotarm_b601_colored.xml) | [URDF](DM/urdf/ReBot_Arm_DM_soft_gripper.urdf) · [MuJoCo](DM/mjcf/rebotarm_b601_soft_gripper.xml) |
+
+[柔性夹爪装配说明](Soft_Gripper/README.md) · [安装座 STEP](Soft_Gripper/source/Soft_Gripper_Mount.step) · [夹指 STEP](Soft_Gripper/source/Soft_Gripper_Finger.step) · [腕部相机](Camera/README.md)
+
+上图以相同视角展示单侧滑块移动 25 mm 的两种装配。柔性版采用未受力几何和刚体接触，沿用标准版的惯量和 TCP 参考点。滑块回到零位时，两指尖仍有约 3.8 mm 间隙。材料形变、换装后的动力学和实物间隙尚未实测。
 
 ## 目录结构
 
@@ -22,7 +31,11 @@ Rebot_Arm_description/
 ├── source.json               # 来源版本与分发文件的 SHA-256 摘要
 ├── tools/
 │   ├── verify_models.py      # 引用、哈希及可选 MuJoCo 检查
-│   └── rviz_urdf_compat.py  # ROS 2 Jazzy RViz 多材质显示兼容处理
+│   ├── rviz_urdf_compat.py  # ROS 2 Jazzy RViz 多材质显示兼容处理
+│   ├── build_soft_gripper.py # 生成两种整臂的柔性夹爪版本
+│   └── soft_gripper_cad.py   # 从 STEP 重建安装座和夹指
+├── tests/                    # 两种柔性夹爪的接触和运动测试
+├── Soft_Gripper/             # 共用 STEP、米制网格、安装图与来源
 ├── Camera/
 │   ├── README.md             # 简体中文 / English
 │   ├── images/               # MuJoCo screenshots
@@ -35,11 +48,12 @@ Rebot_Arm_description/
 │   └── scripts/              # 离线重新生成 URDF
 ├── RS/
 │   ├── README.md / README_zh.md
-│   ├── urdf/                 # ReBot_Arm_RS.urdf 和原始 SolidWorks CSV
+│   ├── urdf/                 # 标准版与柔性版 URDF 和原始 SolidWorks CSV
 │   ├── mjcf/                 # 整臂、抓取场景与腕部 XML 片段
 │   ├── config/               # 关节、惯量、STEP 清单、相机切换配置
 │   ├── meshes/
 │   │   ├── visual/           # 42 个按装配树分色的 STL
+│   │   ├── soft_gripper/    # 安装座、夹指和接触凸包
 │   │   └── collision/        # 机械臂、夹爪、相机凸包 XML
 │   ├── cameras/              # 四款腕部装配、STL / OBJ 网格和贴图
 │   ├── tools/                # 导出、加载和碰撞复核
@@ -52,11 +66,13 @@ Rebot_Arm_description/
     ├── README_en.md
     ├── mjcf/                 # 彩色、STL、运动学及简化 XML
     ├── urdf/
-    │   └── ReBot_Arm_DM.urdf
+    │   ├── ReBot_Arm_DM.urdf
+    │   └── ReBot_Arm_DM_soft_gripper.urdf
     └── meshes/
         ├── visual/             # 30 个：仅用于 DM 显示和配色
         ├── collision/          # 10 个：仅用于 DM URDF 碰撞
         ├── shared/             # 4 个：DM 显示与 MuJoCo 碰撞共用
+        ├── soft_gripper/       # 与 RS 共用的柔性套件
         └── mujoco_collision/   # 6 个：仅用于 DM MuJoCo 夹指碰撞
 ```
 
@@ -66,7 +82,7 @@ Rebot_Arm_description/
 
 RS 的 [visual/](RS/meshes/visual/) 存放 URDF 和 MuJoCo 共用的显示网格，其中 40 个也用于 URDF 表面碰撞。MuJoCo 用 [collision/](RS/meshes/collision/) 下的 XML 加载独立凸包。DM 沿用 `visual/`、`collision/`、`shared/` 和 `mujoco_collision/` 四类网格。
 
-## RS 与 DM 方案对比
+## 标准夹爪版的 RS 与 DM 对比
 
 当前 RS URDF 使用实测质量和质心。模型总质量为 6.5503 kg，每侧夹爪手指为 55.9 g，滑动行程各为 0–50 mm。 [URDF 源文件](RS/urdf/ReBot_Arm_RS.urdf)
 
@@ -169,6 +185,9 @@ moveit_config.robot_description[description_key] = (
 | --- | --- | --- |
 | RS | [rs_arm.xml](RS/mjcf/rs_arm.xml) | 六轴、齿轮齿条夹爪、腕部相机和碰撞分片 |
 | RS | [rs_grasp_scene.xml](RS/mjcf/rs_grasp_scene.xml) | 引用 `rs_arm.xml`，增加抓取物体及俯视相机 |
+| RS | [rs_arm_soft_gripper.xml](RS/mjcf/rs_arm_soft_gripper.xml) | 柔性夹指、安装座和分段接触凸包 |
+| RS | [rs_grasp_scene_soft_gripper.xml](RS/mjcf/rs_grasp_scene_soft_gripper.xml) | 柔性版整臂与抓取物体 |
+| DM | [rebotarm_b601_soft_gripper.xml](DM/mjcf/rebotarm_b601_soft_gripper.xml) | 柔性夹指与抓取场景 |
 | DM | [rebotarm_b601_colored.xml](DM/mjcf/rebotarm_b601_colored.xml) | 默认彩色模型与抓取场景 |
 | DM | [rebotarm_b601_stl.xml](DM/mjcf/rebotarm_b601_stl.xml) | 原有单材质 STL 模型 |
 | DM | [rebotarm_b601_kinematic.xml](DM/mjcf/rebotarm_b601_kinematic.xml) | 原有基础几何运动学模型 |
@@ -192,17 +211,21 @@ RS 的相机外观、碰撞几何和光学位姿记录在 [wrist_cameras.json](R
 
 ```bash
 python3 tools/verify_models.py
-# 可选：同时加载全部六个模型并进行短时仿真，需要 mujoco 和 numpy。
+python3 tools/build_soft_gripper.py --check
+# 可选：同时加载全部九个模型并进行短时仿真，需要 mujoco 和 numpy。
 python3 tools/verify_models.py --mujoco
+python3 -m pytest -q RS/tests tests
 ```
 
-基础检查覆盖模型哈希、URDF 网格、嵌套 MJCF 引用、贴图、质量、惯量、关节范围和夹爪联动。还会逐一核对独立相机包与 RS 内四款相机的装配和预览图。添加 `--mujoco` 后会加载全部六个入口，每个仿真 200 步并检查状态。
+基础检查覆盖模型哈希、URDF 网格、嵌套 MJCF 引用、贴图、质量、惯量、关节范围和夹爪联动。还会逐一核对独立相机包与 RS 内四款相机的装配和预览图。添加 `--mujoco` 后会加载全部九个入口，每个仿真 200 步并检查状态。
+
+回归测试使用 MuJoCo 4.2.0、NumPy、SciPy、pytest 和可选的 Pinocchio 3.9.0。MuJoCo 3.8.1 的部分近距离查询会返回 0，复现间隙测试请使用 4.2.0。柔性版的来源和重建步骤见[套件说明](Soft_Gripper/README.md)。
 
 ## 修改与同步规则
 
 1. 调整 RS 关节、惯量或配色时，修改 [rs_model.json](RS/config/rs_model.json)，从同一份配置导出 URDF 和 MJCF。
 2. 改动轴线或零位装配后，用官方 STEP 重建局部显示和碰撞几何，参见[更新与校验](RS/README_zh.md#更新与校验)。
-3. 变更夹爪或相机后，对应检查全行程、接触与抓放、四款相机的切换及标定参考系。
+3. 标准模型更新后，运行 `python3 tools/build_soft_gripper.py` 重新导出柔性版。变更夹爪或相机后，对应检查全行程、接触与抓放、四款相机的切换及标定参考系。
 4. 发布前核对文件名大小写、来源记录与哈希，再用上方命令复核两个型号。
 
 ## 来源与同步

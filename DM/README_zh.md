@@ -9,15 +9,19 @@
 
 本目录是可独立复制的 B601-DM 机械描述资源。RS/DM 总体差异及跨引擎复用说明见上一级 [`README.md`](../README.md)。
 
+**柔性夹爪**　选择 [整臂 URDF](urdf/ReBot_Arm_DM_soft_gripper.urdf) 或 [MuJoCo 场景](mjcf/rebotarm_b601_soft_gripper.xml)。[安装座与夹指网格](meshes/soft_gripper/)已随 DM 目录提供。夹指按未受力刚体处理，滑块零位时两指尖相距约 3.77 mm，沿用标准版惯量和 TCP 参考点。直接设置 MuJoCo 位姿时，左指取 `q`、右指取 `-q`。详见[装配说明及 STEP](../Soft_Gripper/README.md)。
+
 ```text
 DM/
 ├── mjcf/                 # MJCF XML 与来源元数据
 ├── urdf/
-│   └── ReBot_Arm_DM.urdf
+│   ├── ReBot_Arm_DM.urdf
+│   └── ReBot_Arm_DM_soft_gripper.urdf
 └── meshes/
     ├── visual/             # 仅用于 URDF 渲染与配色的分件
     ├── collision/          # URDF 碰撞整件
     ├── shared/             # URDF 渲染与 MuJoCo 碰撞共用
+    ├── soft_gripper/       # 柔性夹爪安装座、夹指和分段碰撞
     └── mujoco_collision/   # MuJoCo 夹指分段碰撞网格
 ```
 

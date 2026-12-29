@@ -13,6 +13,9 @@ Copy the complete `RS/` directory to use the model on its own. URDF and MJCF sha
 | Load RViz, MoveIt or a web viewer | [urdf/ReBot_Arm_RS.urdf](urdf/ReBot_Arm_RS.urdf) | 40 visual meshes also provide collision surfaces. Preserve paths and filename case |
 | Compute kinematics and dynamics | [tools/pinocchio_model.py](tools/pinocchio_model.py) | Six arm axes and two slides, `nq = nv = 8` |
 | Switch the wrist camera | [tools/wrist_cameras.py](tools/wrist_cameras.py) | Switches visuals, contact geometry and the `wrist_rgb` optical pose together |
+| Use the soft gripper | [URDF](urdf/ReBot_Arm_RS_soft_gripper.urdf) · [MuJoCo](mjcf/rs_arm_soft_gripper.xml) · [Grasp scene](mjcf/rs_grasp_scene_soft_gripper.xml) | Replace tips and contacts while retaining the slides, racks and pinion |
+
+The [soft kit](../Soft_Gripper/README.md#using-the-soft-gripper) is bundled in [meshes/soft_gripper/](meshes/soft_gripper/). The mass and travel examples below describe the standard gripper. The soft model uses rigid, unloaded geometry with a 3.87 mm tip gap at zero travel. Its inherited inertials and TCP reference are uncalibrated for this kit.
 
 ## Quick start
 
@@ -107,7 +110,7 @@ Run these commands in `RS/`. The first check uses only the Python standard libra
 
 ```bash
 python3 tools/build_rs_finishes.py --check
-python3 -m pip install mujoco numpy scipy pytest
+python3 -m pip install mujoco==4.2.0 numpy scipy pytest
 python3 -m pytest -q tests
 ```
 
@@ -118,5 +121,7 @@ python3 -m pip install cadquery-ocp-novtk==8.0.1.1.0 numpy scipy pycollada
 python3 tools/build_rs_finishes.py /path/to/reBot_B601_RS_v1.0_20260625.step --check
 python3 tools/build_wrist_cameras.py --check
 ```
+
+The CAD and camera rebuild checks compare bytes. Platform and library differences can change coplanar triangulation, face order or the last digits of floating-point values. To verify the distributed files against their hashes, run `python3 tools/verify_models.py` from the repository root.
 
 The visual meshes and collision XML replace the old `meshes/shared/` and `meshes/mujoco_collision/` folders. The camera configuration is now [config/wrist_cameras.json](config/wrist_cameras.json). Upgrade the full directory together. Access joints by name in external applications because the passive pinion changes the length of `qpos`. In a full checkout you can also [verify both arms](../README_en.md#mujoco).

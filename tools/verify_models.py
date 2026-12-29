@@ -4,14 +4,18 @@ import argparse
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 
 def contained(base, relative):
-    path = (base / relative).resolve()
+    requested = Path(os.path.abspath(base / relative))
+    path = requested.resolve()
     if not path.is_relative_to(base.resolve()) or not path.is_file():
         raise ValueError(f'Missing or external asset: {relative} (under {base})')
+    if os.name == "nt" and requested.parts != path.parts and requested == path:
+        raise ValueError(f'Asset case mismatch: {requested} vs {path}')
     return path
 
 
@@ -141,6 +145,25 @@ def verify_cameras(description):
             raise ValueError(f'Standalone and RS camera previews differ: {name}')
 
 
+def verify_soft_gripper(description, manifest):
+    path = contained(description, manifest['soft_gripper_provenance'])
+    kit = json.loads(path.read_text(encoding='utf8'))
+    if kit['mesh_units'] != 'm' or kit['source_units'] != 'mm':
+        raise ValueError('Unexpected soft gripper units')
+    for name, digest in kit['sha256'].items():
+        if hashlib.sha256(contained(description, name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f'Soft gripper hash mismatch: {name}')
+    for part in ('Mount', 'Finger'):
+        contained(description, f'Soft_Gripper/source/Soft_Gripper_{part}.step')
+    for filename in ('mount.stl', 'finger.stl', 'collision.xml'):
+        shared = contained(description, f'Soft_Gripper/meshes/{filename}').read_bytes()
+        for arm in ('RS', 'DM'):
+            packaged = contained(description / arm, f'meshes/soft_gripper/{filename}')
+            if shared != packaged.read_bytes():
+                raise ValueError(f'Soft gripper copies differ: {packaged}')
+    return len(kit['sha256'])
+
+
 def verify(description, simulate=False):
     manifest = json.loads((description / 'source.json').read_text(encoding='utf8'))
     for entry in manifest['files']:
@@ -154,23 +177,25 @@ def verify(description, simulate=False):
             raise ValueError(f"Hash mismatch: {entry['path']}; update provenance after an intentional change")
     verify_rs_snapshot(description, manifest)
     verify_cameras(description)
+    soft_count = verify_soft_gripper(description, manifest)
     models = []
     for arm in ('RS', 'DM'):
         base = description / arm
         contained(base, f'urdf/ReBot_Arm_{arm}.urdf')
-        required = ('rs_arm.xml', 'rs_grasp_scene.xml') if arm == 'RS' else (
+        contained(base, f'urdf/ReBot_Arm_{arm}_soft_gripper.urdf')
+        required = (
+            'rs_arm.xml', 'rs_grasp_scene.xml',
+            'rs_arm_soft_gripper.xml', 'rs_grasp_scene_soft_gripper.xml',
+        ) if arm == 'RS' else (
             'rebotarm_b601_colored.xml', 'rebotarm_b601_stl.xml',
+            'rebotarm_b601_soft_gripper.xml',
             'rebotarm_b601_kinematic.xml', 'simple_rebotarm.xml',
         )
         for filename in required:
             contained(base, f'mjcf/{filename}')
         for urdf in sorted(base.rglob('*.urdf')):
-            for mesh in ET.parse(urdf).findall('.//mesh'):
-                filename = mesh.get('filename')
-                if filename:
-                    asset = (urdf.parent / filename).resolve()
-                    if not asset.is_relative_to(base.resolve()) or not asset.is_file():
-                        raise ValueError(f'Missing URDF mesh: {urdf}: {filename}')
+            for asset in ET.parse(urdf).findall('.//*[@filename]'):
+                contained(base, urdf.parent / asset.attrib['filename'])
         for model in sorted((base / 'mjcf').glob('*.xml')):
             tree = load_mjcf(base, model)
             if tree.tag != 'mujoco':
@@ -197,7 +222,7 @@ def verify(description, simulate=False):
             if not np.isfinite(data.qpos).all() or not np.isfinite(data.qvel).all():
                 raise ValueError(f'Non-finite simulation state: {path}')
             print(f'{path.relative_to(description)}: loaded and stepped 200 times')
-    print(f'PASS: 2 arm packages, {len(models)} MJCF files, {len(manifest["files"])} pinned resources')
+    print(f'PASS: 2 arm packages, {len(models)} MJCF files, {len(manifest["files"]) + soft_count} pinned resources')
 
 
 if __name__ == '__main__':

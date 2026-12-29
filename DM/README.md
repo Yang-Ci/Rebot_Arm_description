@@ -9,15 +9,19 @@
 
 This directory contains the self-contained B601-DM mechanical description resources. See the parent [`README_en.md`](../README_en.md) for the overall RS/DM differences and cross-engine reuse guidance.
 
+**Soft gripper**　Open the [arm URDF](urdf/ReBot_Arm_DM_soft_gripper.urdf) or [MuJoCo scene](mjcf/rebotarm_b601_soft_gripper.xml). The [kit meshes](meshes/soft_gripper/) are included. The unloaded rigid fingers have a 3.77 mm gap at zero travel. The standard inertials and TCP reference are retained. Set the left and right slides to `q` and `-q` respectively in MuJoCo. See [assembly notes and STEP files](../Soft_Gripper/README.md#using-the-soft-gripper).
+
 ```text
 DM/
 ├── mjcf/                 # MJCF XML and source metadata
 ├── urdf/
-│   └── ReBot_Arm_DM.urdf
+│   ├── ReBot_Arm_DM.urdf
+│   └── ReBot_Arm_DM_soft_gripper.urdf
 └── meshes/
     ├── visual/             # Parts used only for URDF rendering and colors
     ├── collision/          # Complete URDF collision meshes
     ├── shared/             # Shared by URDF rendering and MuJoCo collision
+    ├── soft_gripper/       # Soft mounts, fingers and contact hulls
     └── mujoco_collision/   # Segmented MuJoCo finger-collision meshes
 ```
 
