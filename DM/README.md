@@ -1,30 +1,42 @@
-# ReBot Arm DM 机械描述包
+# ReBot Arm DM Mechanical Description Package
 
-本目录是可独立复制的 B601-DM 机械描述资源。RS/DM 总体差异及跨引擎复用说明见上一级 [`README.md`](../README.md)。
+<p align="center">
+  <strong>
+    <a href="./README_zh.md">简体中文</a> &nbsp;|&nbsp;
+    <a href="./README.md">English</a>
+  </strong>
+</p>
+
+This directory contains the self-contained B601-DM mechanical description resources. See the parent [`README_en.md`](../README_en.md) for the overall RS/DM differences and cross-engine reuse guidance.
 
 ```text
 DM/
+├── mjcf/                 # MJCF XML and source metadata
 ├── urdf/
 │   └── ReBot_Arm_DM.urdf
 └── meshes/
-    ├── visual/             # 仅用于 URDF 渲染与配色的分件
-    ├── collision/          # URDF 碰撞整件
-    ├── shared/             # URDF 渲染与 MuJoCo 碰撞共用
-    └── mujoco_collision/   # MuJoCo 夹指分段碰撞网格
+    ├── visual/             # Parts used only for URDF rendering and colors
+    ├── collision/          # Complete URDF collision meshes
+    ├── shared/             # Shared by URDF rendering and MuJoCo collision
+    └── mujoco_collision/   # Segmented MuJoCo finger-collision meshes
 ```
 
-- `urdf/ReBot_Arm_DM.urdf` 是当前 DM 主模型，包含机械臂与夹爪定义。
-- `meshes/visual/` 包含 30 个仅用于 URDF 渲染和配色的分件。
-- `meshes/collision/` 包含 10 个 URDF 碰撞整件。
-- `meshes/shared/` 包含 4 个由 URDF 渲染和 MuJoCo 碰撞共用的夹指滑块、限位块网格。
-- `meshes/mujoco_collision/` 包含 6 个 MuJoCo 使用的左右夹指前、中、后段碰撞网格。
-- URDF 使用 `../meshes/...` 相对路径，不依赖 ROS package URI，复制整个 `DM/` 目录即可使用。
-- ROS 2 运行时模型仍位于 `reBotArm_ros2_DM/src/rebotarm_bringup/description/`，两处模型更新后应同步核对。
+- `urdf/ReBot_Arm_DM.urdf` is the current main DM model and defines both the arm and gripper.
+- `meshes/visual/` contains 30 material-separated parts used only for URDF rendering and colors.
+- `meshes/collision/` contains 10 complete URDF collision meshes.
+- `meshes/shared/` contains four finger-carriage and travel-stop meshes shared by URDF rendering and MuJoCo collision.
+- `meshes/mujoco_collision/` contains six MuJoCo collision meshes for the front, middle, and rear segments of both fingers.
+- The URDF uses `../meshes/...` relative paths and does not depend on ROS package URIs. Copy the complete `DM/` directory to use it.
+- The ROS 2 runtime model remains in `reBotArm_ros2_DM/src/rebotarm_bringup/description/`. Compare and synchronize the two locations after model updates.
 
-例如，从仓库根目录加载：
+For example, load it from the repository root with:
 
 ```python
 from pathlib import Path
 
-urdf_path = Path("Rebot_Arm_description/DM/urdf/ReBot_Arm_DM.urdf")
+urdf_path = Path("DM/urdf/ReBot_Arm_DM.urdf")
 ```
+
+## MJCF / MuJoCo
+
+The complete model and scene XML files are in [`mjcf/`](mjcf/). Copy this entire arm directory to preserve relative mesh references. See the parent [MuJoCo instructions](../README_en.md#mujoco) for model selection, loading and validation. Source commits and hashes are in [`../source.json`](../source.json). Existing DigitalTwin runtime projects are unchanged.
