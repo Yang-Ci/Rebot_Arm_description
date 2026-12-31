@@ -104,7 +104,11 @@ def main():
     parser.add_argument("--seed", type=int, default=523)
     parser.add_argument("--tools", action="store_true", help="Also check palm, fingers and all wrist cameras")
     args = parser.parse_args()
-    model = mj.MjModel.from_xml_path(str(args.model))
+    if args.tools:
+        from wrist_cameras import load_with_wrist_camera
+        model = load_with_wrist_camera(args.model)
+    else:
+        model = mj.MjModel.from_xml_path(str(args.model))
     tally, examples = scan(model, args.samples, args.seed, args.tools)
     print("pair                   both  hull_only  surface_only  clear")
     total = Counter()

@@ -14,7 +14,7 @@
 | MuJoCo 整臂，含标准夹爪和 7 路电机 | [dm_arm.xml](DM/mjcf/dm_arm.xml) | [rs_arm.xml](RS/mjcf/rs_arm.xml) |
 | MuJoCo 抓取，含桌面、物体和俯视相机 | [dm_grasp_scene.xml](DM/mjcf/dm_grasp_scene.xml) | [rs_grasp_scene.xml](RS/mjcf/rs_grasp_scene.xml) |
 
-**每次只需加载一个入口。** 抓取场景会引用同型号整臂。整臂会自动读入碰撞、显示网格和腕部相机定义。URDF、另一款机械臂、柔性夹爪、工具和测试都不会跟着启动。
+**每次只需打开一个入口。** 两款本体默认都不带腕部相机。抓取场景会加载对应本体，并保留固定的俯视相机。使用标准模型只需对应型号目录。
 
 ## 夹爪
 
@@ -36,7 +36,16 @@
 |:--:|:--:|
 | [![Orbbec Gemini 2 腕部装配与机身特写](Camera/images/gemini2-mujoco.png)](Camera/images/gemini2-mujoco.png) | [![UVC 32 × 32 mm 腕部装配与机身特写](Camera/images/uvc32-mujoco.png)](Camera/images/uvc32-mujoco.png) |
 
-点击相机名称打开装配 URDF，点击图片查看大图。DM 提供四个固定光学视角。RS 默认使用 D405，可通过 [WristCameraAssemblies](tools/wrist_cameras.py) 同时切换相机外壳、支架、碰撞和光学位姿。
+两款机械臂均可选装下列四款腕部相机。点击名称查看装配 URDF，点击图片放大。在仓库根目录任选一条命令即可预览。
+
+```bash
+python -m tools.wrist_cameras DM/mjcf/dm_arm.xml d405
+python -m tools.wrist_cameras RS/mjcf/rs_grasp_scene.xml d435i
+```
+
+相机参数可选 `d405`、`d435i`、`gemini2`、`uvc32`。标准和柔性夹爪的本体、抓取场景均可使用。[加载工具](tools/wrist_cameras.py)在内存中加入机身、支架、碰撞体和 `wrist_rgb` 视角，不修改原始 XML。[Python 调用示例](Camera/README.md#mount-a-camera)
+
+数字孪生启动时自行加载相机。DigitalTwin_DM 保留四个没有机身的光学视角，DigitalTwin_RS 默认安装 D405，并支持切换相机。
 
 [相机目录与文件用途](Camera/README.md#camera-files) · [支架对比图](Camera/images/wrist-mounts.png) · [相机参数](Camera/config/wrist_cameras.json)
 
@@ -67,14 +76,14 @@ mj.mj_step(model, data)
 reBot_Arm_description/
 ├── DM/              config/  images/  licenses/  meshes/  mjcf/  urdf/
 ├── RS/              config/  images/  licenses/  meshes/  mjcf/  urdf/
-├── Camera/          四种腕部相机、安装支架、贴图、碰撞和标定参数
+├── Camera/          选配腕部相机、安装支架、贴图、碰撞和标定参数
 ├── Soft_Gripper/    选装夹爪的源文件、共用网格与独立入口
 ├── tools/           导出、重建碰撞、切换相机和检查模型
 ├── tests/           开发回归测试
 └── source.json      模型来源、版本与文件校验值
 ```
 
-- **复制模型**时，把 `Camera/` 和所需型号目录放在同一级。只使用标准 URDF 时，保留该型号的 `urdf/` 与 `meshes/` 即可。相对路径以 URDF 所在目录为准。ROS 2 安装过程会自动生成 `package://rebotarm_description/…` 路径。
+- **复制模型**时，标准本体和抓取场景只需 `DM/` 或 `RS/`。选装 MuJoCo 腕部相机时，再保留同级的 `Camera/` 和 `tools/wrist_cameras.py`。只使用标准 URDF 时，保留该型号的 `urdf/` 与 `meshes/` 即可。相对路径以 URDF 所在目录为准。ROS 2 安装过程会自动生成 `package://rebotarm_description/…` 路径。
 - **碰撞**统一在 `meshes/collision/` 下，`arm.xml` 和 `gripper.xml` 分别提供机身和夹爪碰撞网格。显示网格在 `meshes/visual/`。两个型号保留各自的尺寸、关节、惯量和接触几何。
 
 ## 开发与同步

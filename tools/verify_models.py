@@ -172,8 +172,24 @@ def verify_rs_snapshot(description, manifest):
 def verify_cameras(description):
     shared = description / 'Camera'
     config = json.loads((shared / 'config/wrist_cameras.json').read_text(encoding='utf8'))
-    dm = load_mjcf(description, description / 'DM/mjcf/dm_arm.xml')
-    rs = load_mjcf(description, description / 'RS/mjcf/rs_arm.xml')
+    # Verify optional fragments independently of the bare arm definitions.
+    views = ET.Element("views")
+    for fragment in ("wrist_rgb.xml", "extra_views.xml"):
+        views.extend(load_mjcf(description, shared / "mjcf" / fragment))
+    assets = load_mjcf(description, shared / "mjcf/assets.xml")
+    for mesh in assets.iter("mesh"):
+        if mesh.get("file"):
+            contained(description, shared / mesh.get("file"))
+    for tex in assets.iter("texture"):
+        if tex.get("file"):
+            contained(description, shared / "mjcf" / tex.get("file"))
+    hulls = load_mjcf(description, shared / "meshes/collision/cameras.xml")
+    geoms = load_mjcf(description, shared / "mjcf/geoms.xml")
+    mesh_names = {m.get("name") for src in (assets, hulls) for m in src.iter("mesh")}
+    geom_names = {g.get("name") for g in geoms.iter("geom")}
+    for geom in geoms.iter("geom"):
+        if geom.get("mesh") not in mesh_names:
+            raise ValueError(f'Missing camera mesh for {geom.get("name")}')
     for name, assembly in config.items():
         urdf = contained(shared, f'urdf/{name}.urdf')
         for asset in ET.parse(urdf).findall('.//*[@filename]'):
@@ -181,17 +197,18 @@ def verify_cameras(description):
         contained(shared, f'images/{name}-mujoco.png')
         view = 'wrist_rgb' if name == 'd405' else f'wrist_{name}_rgb'
         reference = assembly['camera']
-        # DM exposes four fixed cameras. RS switches a single physical assembly.
-        for model in ([dm, rs] if name == 'd405' else [dm]):
-            sensor = model.find(f'.//camera[@name="{view}"]')
-            if sensor is None or any(
-                len(vector(sensor, key)) != len(values)
-                or any(not math.isclose(a, b, rel_tol=0, abs_tol=1e-11)
-                       for a, b in zip(vector(sensor, key), values))
-                for key, values in (('pos', reference['pos']), ('quat', reference['quat']),
-                                    ('fovy', [reference['fovy']]))
-            ):
-                raise ValueError(f'Wrist camera differs from the shared optics: {name}')
+        missing = set(assembly["geoms"] + assembly["contacts"]) - geom_names
+        if missing:
+            raise ValueError(f'Missing geometry for {name}: {sorted(missing)}')
+        sensor = views.find(f'.//camera[@name="{view}"]')
+        if sensor is None or any(
+            len(vector(sensor, key)) != len(values)
+            or any(not math.isclose(a, b, rel_tol=0, abs_tol=1e-11)
+                   for a, b in zip(vector(sensor, key), values))
+            for key, values in (('pos', reference['pos']), ('quat', reference['quat']),
+                                ('fovy', [reference['fovy']]))
+        ):
+            raise ValueError(f'Wrist camera differs from the shared optics: {name}')
 
 
 def verify(description, simulate=False):
@@ -228,6 +245,10 @@ def verify(description, simulate=False):
             tree = load_mjcf(description, model)
             if tree.tag != 'mujoco':
                 raise ValueError(f'Not an MJCF model: {model}')
+            expected = ['overhead_rgb'] if 'grasp_scene' in model.stem else []
+            if [c.get('name') for c in tree.iter('camera')] != expected or any(
+                    item.get('name', '').startswith('wrist_') for item in tree.iter()):
+                raise ValueError(f'Unexpected wrist assembly or camera in default model: {model}')
             compiler = tree.find('compiler')
             meshdir = compiler.get('meshdir', '') if compiler is not None else ''
             for mesh in tree.iter('mesh'):

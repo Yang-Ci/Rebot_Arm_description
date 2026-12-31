@@ -7,7 +7,7 @@
   </strong>
 </p>
 
-DM 使用一份彩色机械臂定义。运行 MuJoCo 时，保留同一级的 `DM/` 和 [`Camera/`](../Camera/README.md)。两款型号的加载方法见[总览](../README_zh.md)。
+默认本体和抓取场景只需 `DM/` 目录。[腕部相机](../Camera/README.md)为选配件。两款型号的加载方法见[总览](../README_zh.md)。
 
 | 目录 | 内容 |
 | --- | --- |
@@ -36,14 +36,16 @@ DM 沿用自己的机械结构，按官方 [B601-DM v1.1 STEP](https://github.co
 
 | 入口 | 用途 | `nq / nv / nu` |
 | --- | --- | --- |
-| [`dm_arm.xml`](mjcf/dm_arm.xml) | 彩色机械臂、夹爪、七路电机和腕部视角，适合正运动学与自定义场景 | 9 / 9 / 7 |
+| [`dm_arm.xml`](mjcf/dm_arm.xml) | 彩色机械臂、夹爪和七路电机，适合正运动学与自定义场景 | 9 / 9 / 7 |
 | [`dm_grasp_scene.xml`](mjcf/dm_grasp_scene.xml) | 引用本体，加入地面、桌面、三个物体、IK 目标和 `overhead_rgb`，供 DigitalTwin_DM 默认加载 | 30 / 27 / 7 |
 
-本体直接写入 URDF 中 13 个材质定义的颜色，独立查看器和 DigitalTwin_DM 使用相同配色。一起复制 `DM/` 和 `Camera/` 目录以保留网格和碰撞文件的相对路径。原来直接加载彩色整场景的脚本请改用 `dm_grasp_scene.xml`。抓取场景保留了原来的状态顺序，三个物体在前，机械臂在后。本体入口不含自由物体，不能直接复用整场景的状态数组。加载和校验方法见[上一级说明](../README_zh.md#mujoco)，来源与哈希见 [`source.json`](../source.json)。
+本体直接写入 URDF 中 13 个材质定义的颜色，独立查看器和 DigitalTwin_DM 使用相同配色。保留 `DM/` 内部网格和碰撞文件的相对路径。原来直接加载彩色整场景的脚本请改用 `dm_grasp_scene.xml`。抓取场景保留了原来的状态顺序，三个物体在前，机械臂在后。本体入口不含自由物体，不能直接复用整场景的状态数组。加载和校验方法见[上一级说明](../README_zh.md#mujoco)，来源与哈希见 [`source.json`](../source.json)。
 
 ### 腕部相机
 
-RS 和 DM 共用 [Camera/](../Camera/README.md) 的四套相机与支架定义。DM 按夹爪尖端的 TCP 对齐 `end_link` 与相机装配的 `gripper_end`，在两个入口中提供相同的光学视角。它们随手腕运动，不添加机身、支架、质量或碰撞体。安装实物时仍需标定实际外参。
+直接打开两个 XML 时均不加载腕部相机。在仓库根目录执行 `python -m tools.wrist_cameras DM/mjcf/dm_arm.xml d405` 即可在 `end_link` 上安装 D405。[相机加载工具](../Camera/README.md#mount-a-camera)也支持抓取场景和柔性夹爪。
+
+DigitalTwin_DM 启动时单独加入下列四个光学视角，保持原有机身外观、质量和碰撞参数。
 
 | 相机 | MuJoCo 相机名 |
 | --- | --- |
@@ -52,7 +54,7 @@ RS 和 DM 共用 [Camera/](../Camera/README.md) 的四套相机与支架定义�
 | Orbbec Gemini 2 | `wrist_gemini2_rgb` |
 | 32×32 UVC ET-S231 | `wrist_uvc32_rgb` |
 
-渲染时用 `renderer.update_scene(data, camera="wrist_rgb")` 选择视角。抓取场景仍保留固定的 `overhead_rgb`。
+在 DigitalTwin_DM 中用 `renderer.update_scene(data, camera="wrist_rgb")` 选择视角。抓取场景始终保留固定的 `overhead_rgb` 俯视相机。
 
 ### 七路电机控制
 

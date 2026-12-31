@@ -2,13 +2,13 @@
 
 [简体中文](README_zh.md) · [English](README.md) · [URDF](urdf/reBot_Arm_RS.urdf) · [MuJoCo 整臂](mjcf/rs_arm.xml) · [抓取场景](mjcf/rs_grasp_scene.xml) · [来源与许可](THIRD_PARTY_MODELS.md)
 
-![B601-RS 按 STEP 装配树分色的整臂，包含黑色底板、银色装饰片和腕部相机](images/rs-step.png)
+![B601-RS 默认夹爪和桌面抓取场景](images/rs-step.png)
 
-使用 MuJoCo 时将 `RS/` 和 `Camera/` 放在同一级。URDF、MJCF 共用 42 个机械臂显示网格，相机装配包含 67 个 STL、10 个带纹理坐标的 OBJ 和 4 张 PNG 贴图。加载现成模型无需 ROS 或 CAD 工具。
+标准本体与抓取场景只需 `RS/` 目录。URDF 和 MJCF 共用 42 个机械臂显示网格。四款腕部相机均为选配件，加载标准模型无需 ROS 或 CAD 工具。
 
 | 要做什么 | 打开哪个文件 | 关键点 |
 | --- | --- | --- |
-| 在 MuJoCo 中看整臂 | [mjcf/rs_arm.xml](mjcf/rs_arm.xml) | 7 路驱动，默认使用 D405 |
+| 在 MuJoCo 中看整臂 | [mjcf/rs_arm.xml](mjcf/rs_arm.xml) | 7 路驱动，默认不带腕部相机 |
 | 试夹取、接触与释放 | [mjcf/rs_grasp_scene.xml](mjcf/rs_grasp_scene.xml) | 引用同一份整臂，增加桌面、物块和俯视相机 |
 | 用于 RViz、MoveIt 或网页 | [urdf/reBot_Arm_RS.urdf](urdf/reBot_Arm_RS.urdf) | 40 个显示网格也用作表面碰撞。保留网格相对路径与大小写 |
 | 计算正解和动力学 | [../tools/pinocchio_model.py](../tools/pinocchio_model.py) | 六轴加两指，`nq = nv = 8` |
@@ -21,12 +21,10 @@
 ```python
 import mujoco as mj
 from tools.gripper import Pinion
-from tools.wrist_cameras import WristCameraAssemblies
 
 path = "RS/mjcf/rs_grasp_scene.xml"
 model = mj.MjModel.from_xml_path(path)
 data = mj.MjData(model)
-WristCameraAssemblies(model, path).select("d435i")
 travel = 0.025
 for joint in ("joint7", "joint_left", "joint_right"):
     data.joint(joint).qpos[0] = travel
@@ -35,7 +33,7 @@ mj.mj_forward(model, data)
 print(data.site("tcp").xpos, data.joint("pinion_joint").qpos[0])
 ```
 
-`select()` 支持 `d405`、`d435i`、`gemini2`、`uvc32`。[装配参数和图片](../Camera/README.md)列出每款相机的安装参考系。UVC32 使用官方支架和按 ET-S231 建模的板卡，光学参数需用实机标定。
+在仓库根目录执行 `python -m tools.wrist_cameras RS/mjcf/rs_grasp_scene.xml d435i` 可选装 D435i。也可以用 [Python 接口](../Camera/README.md#mount-a-camera)切换 `d405`、`d435i`、`gemini2`、`uvc32`。DigitalTwin_RS 启动时默认加载 D405。
 
 ## 关节坐标与限位
 
@@ -59,7 +57,7 @@ print(data.site("tcp").xpos, data.joint("pinion_joint").qpos[0])
 | --- | ---: | --- |
 | 底座和六段连杆 | 379 | [arm.xml](meshes/collision/arm.xml) |
 | 掌座、两指和齿条 | 113 | [gripper.xml](meshes/collision/gripper.xml) |
-| 四套相机及支架 | 120 | [cameras.xml](../Camera/meshes/collision/cameras.xml)，按型号启用 25 / 38 / 38 / 19 个 |
+| 选配相机及支架 | 120 | [cameras.xml](../Camera/meshes/collision/cameras.xml)，按型号启用 25 / 38 / 38 / 19 个 |
 
 [查看夹爪碰撞体](images/rs-gripper-contacts.png) · [查看腕部相机碰撞体](images/rs-wrist-contacts.png)
 
@@ -94,7 +92,7 @@ flowchart TD
     V --> A
     V --> B
     C --> B
-    W[四款相机与支架] --> B
+    W[选配相机与支架] -.-> M
     A --> R[RViz / MoveIt / Pinocchio]
     B --> M[MuJoCo 整臂与抓取场景]
 ```
@@ -119,4 +117,4 @@ python3 tools/build_rs_finishes.py ../hardware/reBot_B601_RS/reBot_B601_RS_v1.0_
 python3 tools/build_wrist_cameras.py --check
 ```
 
-相机参数见 [Camera/config/wrist_cameras.json](../Camera/config/wrist_cameras.json)。抓取场景与 RS 数字孪生共用 70° 的俯视视场角、椭圆摩擦锥和三个抓取物的接触参数。升级时同时更新 `RS/` 和 `Camera/`，按关节名称访问状态。
+相机参数见 [Camera/config/wrist_cameras.json](../Camera/config/wrist_cameras.json)。抓取场景与 RS 数字孪生共用 70° 的俯视视场角、椭圆摩擦锥和三个抓取物的接触参数。使用选配相机时同步更新 `RS/` 和 `Camera/`，按关节名称访问状态。

@@ -17,9 +17,8 @@ URDFS = RS.parent / "Camera/urdf"
 
 @pytest.fixture
 def scene():
-    model = mujoco.MjModel.from_xml_path(str(MODEL))
-    data = mujoco.MjData(model)
-    return model, data, WristCameraAssemblies(model, MODEL)
+    cameras = WristCameraAssemblies.load(MODEL)
+    return cameras.model, mujoco.MjData(cameras.model), cameras
 
 
 def optical_transform(model_name):
@@ -134,3 +133,19 @@ def test_camera_contacts_follow_selection_and_clear_fingers(scene):
                     for g in c.geom if g in all_hulls}
             assert i in hits and hits <= set(ids)
         cube.qpos[:] = home
+
+
+@pytest.mark.parametrize("arm", ["DM", "RS"])
+def test_wrist_is_opt_in(arm):
+    path = RS.parent / arm / "mjcf" / f"{arm.lower()}_arm.xml"
+    bare = mujoco.MjModel.from_xml_path(str(path))
+    assert bare.ncam == 0 and bare.nu == 7
+    assert not any(bare.geom(i).name.startswith("wrist_") for i in range(bare.ngeom))
+    cameras = WristCameraAssemblies.load(path, "uvc32")
+    model = cameras.model
+    assert model.ncam == 1 and cameras.active == "uvc32"
+    assert model.camera("wrist_rgb").bodyid[0] == model.site("tcp").bodyid[0]
+    np.testing.assert_array_equal(model.actuator_ctrlrange, bare.actuator_ctrlrange)
+    np.testing.assert_array_equal(model.body_mass, bare.body_mass)
+    cameras.select("d405")
+    assert cameras.active == "d405"

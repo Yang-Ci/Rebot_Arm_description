@@ -27,7 +27,7 @@ class TestModelConsistency(unittest.TestCase):
 
     def test_packed_mesh_references(self):
         model = ET.parse(MODELS / "rs_arm.xml")
-        # Camera meshes and geoms are separate fragments in the asset and palm sections.
+        self.assertFalse(any("Camera/" in inc.get("file") for inc in model.iter("include")))
         for inc in list(model.iter("include")):
             inc.extend(ET.parse(MODELS / inc.get("file")).getroot())
         meshes = list(model.find("asset").iter("mesh"))
@@ -42,9 +42,7 @@ class TestModelConsistency(unittest.TestCase):
         for part in step["contacts"]:
             self.assertEqual(counts[part["mesh"]], part["triangles"])
         contacts = [geom for geom in model.iter("geom") if geom.get("group") == "3"]
-        cameras = json.loads((ROOT.parent / "Camera/config/wrist_cameras.json").read_text(encoding="utf8"))
         expected = [p["mesh"] for p in step["contacts"]]
-        expected.extend(name for camera in cameras.values() for name in camera["contacts"])
         self.assertCountEqual([geom.get("name") for geom in contacts], expected)
         self.assertEqual({geom.get("mesh") for geom in contacts}, set(counts))
 

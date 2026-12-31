@@ -1,5 +1,6 @@
 """Regression poses for the B601-RS STEP contact model. No ROS or FCL required."""
 import json
+import runpy
 from pathlib import Path
 
 import mujoco as mj
@@ -12,7 +13,9 @@ LINKS = ("base_link", *(f"link{i}" for i in range(1, 7)))
 
 @pytest.fixture(scope="module", params=["rs_arm.xml", "rs_grasp_scene.xml"])
 def model(request):
-    return mj.MjModel.from_xml_path(str(MODELS / request.param))
+    # These regression poses include several contacts with an optional mount.
+    api = runpy.run_path(str(MODELS.parents[1] / "tools/wrist_cameras.py"))
+    return api["load_with_wrist_camera"](MODELS / request.param)
 
 
 def pairs(model, data):

@@ -96,9 +96,6 @@ def add_link(parent, name, link, model, actuators):
                       damping=damping, frictionloss=friction)
     ET.SubElement(body, "inertial", pos=link["com"], mass=link["mass"], fullinertia=full_inertia(link))
     visuals(body, model.surfaces[name])
-    if name == "gripper_end":
-        ET.SubElement(body, "include", file="../../Camera/mjcf/geoms.xml")
-        ET.SubElement(body, "include", file="../../Camera/mjcf/wrist_rgb.xml")
     contacts(body, model.hulls[name])
     if name == "gripper_end":
         ET.SubElement(body, "site", name="tcp", pos="0 0 0", size="0.01", rgba="1 0 0 0", group="2")
@@ -144,8 +141,6 @@ def render_mjcf(model):
         ET.SubElement(asset, "include", file=f"../meshes/collision/{group}.xml")
     for name, finish in model.materials.items():
         ET.SubElement(asset, "material", name=name + "_mat", **finish)
-    ET.SubElement(asset, "include", file="../../Camera/meshes/collision/cameras.xml")
-    ET.SubElement(asset, "include", file="../../Camera/mjcf/assets.xml")
 
     ET.SubElement(ET.SubElement(root, "visual"), "headlight", ambient="0.36 0.36 0.36",
                   diffuse="0.36 0.36 0.36", specular="0.47 0.47 0.47")

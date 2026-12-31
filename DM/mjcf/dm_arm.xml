@@ -449,10 +449,6 @@
                     <geom class="palm_collision" name="end_link_hull_22" mesh="end_link_hull_22"/>
                     <geom class="palm_collision" name="end_link_hull_23" mesh="end_link_hull_23"/>
                     <geom class="palm_collision" name="end_link_hull_26" mesh="end_link_hull_26"/>
-                    <!-- Shared wrist optics. end_link and gripper_end are the respective TCP frames.
-                         Optical views only: no added mass, geometry or contact response. -->
-                    <include file="../../Camera/mjcf/wrist_rgb.xml"/>
-                    <include file="../../Camera/mjcf/extra_views.xml"/>
                     <site name="tcp" pos="0 0 0" size="0.008" rgba="1 0.34 0.16 1"/>
                     <site name="grasp_center" pos="-0.032 0 0" size="0.003" rgba="0 0 0 0"/>
                     <site name="tcp_legacy" pos="-0.105 0 0" size="0.003" rgba="0 0 0 0"/>

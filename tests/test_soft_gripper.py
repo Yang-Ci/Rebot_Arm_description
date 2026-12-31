@@ -101,9 +101,10 @@ def test_assembly_and_travel(rs, dm, arm, sign, gap_mm):
                     assert min(direction * tip[:, 1]) == pytest.approx(gap_mm / 2000 + travel, abs=1e-6)
 
 
-def test_rs_camera_clearance(rs):
+def test_rs_camera_clearance():
+    cameras = wrist["WristCameraAssemblies"].load(ROOT / RS)
+    rs = cameras.model
     data = mj.MjData(rs)
-    cameras = wrist["WristCameraAssemblies"](rs, ROOT / RS)
     kit = [i for i in range(rs.ngeom) if rs.geom(i).name.startswith("soft_") and rs.geom_contype[i]]
     assert len(kit) == 16
     try:

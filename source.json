@@ -10,7 +10,7 @@
       "repository": "Yang-Ci/reBot_Arm_DigitalTwin_RS",
       "commit": "130c65075cfe0116a961e622ef39539331539a1e",
       "snapshot_date": "2026-12-31",
-      "snapshot_sha256": "86fad5b21773a51bbc20e44644efd20576a1d2a0cc44707b6fdaf9b5924b36cd",
+      "snapshot_sha256": "1501a6cb89c4d50a46b9258a187841bf19606407468343a22c5ea86548ac9638",
       "snapshot_format": "SHA-256 of sorted RS file records in UTF-8: sha256, two spaces, path, LF.",
       "step": {
         "path": "hardware/reBot_B601_RS/reBot_B601_RS_v1.0_20260625.step",
@@ -56,7 +56,7 @@
     },
     {
       "path": "Camera/README.md",
-      "sha256": "b0d3e56ee3b5969836774d8c5f4272ad8bbc409469d14957f168a3b07f0b3231",
+      "sha256": "67b21ce5fd568188111ff444cb63e253d184ed190400549d7946f356ae673401",
       "provenance": "Camera/source.json"
     },
     {
@@ -948,11 +948,11 @@
     },
     {
       "path": "DM/README.md",
-      "sha256": "f65c50858d73cd2a327be42ad6d9b41369cfcd1523c4355b9f07597c03a937ff"
+      "sha256": "ac3da1636dfdb91599cb08bcadec882192314b2b90e5104a4933fb14a53d75fd"
     },
     {
       "path": "DM/README_zh.md",
-      "sha256": "fbfc977f18ab7e72841435bdc8af54eec13aed89830d7446e4d9ca89d3715f11"
+      "sha256": "c50491c367366d944e1edcd5730fc223985647b5ff5fb0613b0e67dd1ea967a2"
     },
     {
       "path": "DM/config/dm_step.json",
@@ -1558,12 +1558,12 @@
     },
     {
       "path": "DM/mjcf/dm_arm.xml",
-      "sha256": "2491d15a904d3f4860fc412b4540c2dda4cf1eeda6378de2b5b927e87c86ef00",
+      "sha256": "478883af8e63f22e113cb646195df5c894000a65d863a9a8e9ff4c3ec769a5c5",
       "source_repository": "Yang-Ci/reBot_Arm_DigitalTwin_DM",
       "source_commit": "7456d8bc3cc6d9c470680988543f90bc8f3b03b0",
       "source_path": "reBotArm_ros2_DM/src/rebotarm_mujoco/models/rebotarm_b601_colored.xml",
       "source_sha256": "902fdcab1bedc970eb3046fa0f49b38f71fee712cdb79b4cbf2ed50b217c182c",
-      "transformation": "Local mesh references, separate fixed and rotating palm visuals, couple opposed slides and passive pinion to finger_left. Palm and finger inertials from LAN-GER/Rebot-PolicyIK@aa768775bb1807baf33d93323ca1f35ea383a8c5 (models/dm/dm_reach.xml), matching the DM URDF. Expose 32 N and 0.024 m/s per finger to external controllers. Align base and arm full inertias with the URDF, enable full-arm contacts, split palm and finger hulls, and include moving racks. Place tcp at end_link with grasp_center and tcp_legacy sites. Define seven motors inline, including a fixed tendon distributing the gripper force equally across the opposed slides. External joint forces remain supported. Extract the arm and gripper into a reusable model. Use the DM STEP surfaces and the shared DM URDF palette. Match RS finishes, headlight and directional lights, with a shadow-casting key. Hide finger contact overlays. Align four fixed wrist views to the common Camera/urdf optical frames at end_link, with the fields of view from RS/config/wrist_cameras.json. No additional contact or inertial geometry. Update the shared description layout, wrist references and reBot naming."
+      "transformation": "Local mesh references, separate fixed and rotating palm visuals, couple opposed slides and passive pinion to finger_left. Palm and finger inertials from LAN-GER/Rebot-PolicyIK@aa768775bb1807baf33d93323ca1f35ea383a8c5 (models/dm/dm_reach.xml), matching the DM URDF. Expose 32 N and 0.024 m/s per finger to external controllers. Align base and arm full inertias with the URDF, enable full-arm contacts, split palm and finger hulls, and include moving racks. Place tcp at end_link with grasp_center and tcp_legacy sites. Define seven motors inline, including a fixed tendon distributing the gripper force equally across the opposed slides. External joint forces remain supported. Extract the arm and gripper into a reusable model. Use the DM STEP surfaces and the shared DM URDF palette. Match RS finishes, headlight and directional lights, with a shadow-casting key. Hide finger contact overlays. Use a bare wrist by default. The DM digital twin mounts four optical views at runtime. Wrist assemblies are optional."
     },
     {
       "path": "DM/mjcf/dm_grasp_scene.xml",
@@ -1588,11 +1588,11 @@
     },
     {
       "path": "RS/README.md",
-      "sha256": "81288f2cdb9b1c8cda1faed30a1714a414870ee7b77f9cbd3702c83b5cd538b3"
+      "sha256": "09d9fda412696334a74498d1c975f2a8cd06c98b56ce42ebe67f6a12e38ba209"
     },
     {
       "path": "RS/README_zh.md",
-      "sha256": "189066131adafe27d0a34a46397fcd78539139fd1ecda334f5ead24f0c4b1277"
+      "sha256": "1c7d64fde120e5544d1f9566f45ffc1cc1961f8b7eb793637d422fe006e0d337"
     },
     {
       "path": "RS/THIRD_PARTY_MODELS.md",
@@ -1620,7 +1620,7 @@
     },
     {
       "path": "RS/images/rs-arm.png",
-      "sha256": "4ba4e3608ce771f9ab02025cece2857af1b0f2fb45371c428500553335f9e1ac"
+      "sha256": "c16c36228d591b72021c69362f2ab88606e3e2b8cd6f03ada7371bf9b984ba46"
     },
     {
       "path": "RS/images/rs-gripper-contacts.png",
@@ -1636,7 +1636,7 @@
     },
     {
       "path": "RS/images/rs-step.png",
-      "sha256": "ede77f752de320417ca1e94200beb6cabac5734cddfd546d441539d9a9d32806"
+      "sha256": "e1044b312372d9ce301ac95143d0800c57c7e3006595e8e4765301ee8d845abe"
     },
     {
       "path": "RS/images/rs-wrist-contacts.png",
@@ -2020,11 +2020,11 @@
     },
     {
       "path": "RS/mjcf/rs_arm.xml",
-      "sha256": "a89826e9527a67b233151d7fcabc3c98563244179db50e99a87df97eefde88f9",
+      "sha256": "f1e2571ccf32a86290119d68f2f4e29cc15343439dd5f7cf6be8af4483f50f4d",
       "source_repository": "Yang-Ci/reBot_Arm_DigitalTwin_RS",
       "source_commit": "1bec88decc5bf7e28d5449b03805e5b4f39e6d5b",
       "source_sha256": "0b7402a7f6f6f5bd2277fa6ab3b60c35b4a4a34ed848d55949df7177c927a31c",
-      "transformation": "Match the rack_pinion equality impedance to the two slide equalities to reduce transient gear lag. Expose the per-finger limits and sum the two rack efforts at the joint7 motor. Update the shared description layout, wrist references and reBot naming."
+      "transformation": "Match the rack_pinion equality impedance to the two slide equalities to reduce transient gear lag. Expose the per-finger limits and sum the two rack efforts at the joint7 motor. Update the shared description layout, wrist references and reBot naming. Move the wrist camera, bracket and contact hulls to an optional in-memory assembly."
     },
     {
       "path": "RS/mjcf/rs_grasp_scene.xml",

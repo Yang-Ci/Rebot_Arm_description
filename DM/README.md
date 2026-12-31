@@ -7,7 +7,7 @@
   </strong>
 </p>
 
-DM uses one colored arm definition. Keep `DM/` and [`Camera/`](../Camera/README.md) as siblings for MuJoCo. See the [overview](../README.md) for both arms.
+The standard arm and grasp scene load directly from `DM/`. The [wrist cameras](../Camera/README.md) are optional. See the [overview](../README.md) for both arms.
 
 | Directory | Contents |
 | --- | --- |
@@ -36,14 +36,16 @@ To regenerate STEP surfaces, run `python tools/build_dm_visuals.py ../hardware/r
 
 | Entry point | Purpose | `nq / nv / nu` |
 | --- | --- | --- |
-| [`dm_arm.xml`](mjcf/dm_arm.xml) | Colored robot, gripper, seven motors and wrist views for forward kinematics or custom scenes | 9 / 9 / 7 |
+| [`dm_arm.xml`](mjcf/dm_arm.xml) | Colored robot, gripper and seven motors for forward kinematics or custom scenes | 9 / 9 / 7 |
 | [`dm_grasp_scene.xml`](mjcf/dm_grasp_scene.xml) | Includes the arm and adds the floor, table, three objects, IK target and `overhead_rgb`. Default for DigitalTwin_DM. | 30 / 27 / 7 |
 
-The arm embeds the 13 URDF material definitions so standalone viewers and DigitalTwin_DM use the same palette. Copy both `DM/` and `Camera/` to preserve mesh and contact paths. Point existing full-scene scripts to `dm_grasp_scene.xml`. Its three free objects still precede the robot in the state arrays. The standalone arm has no free objects, so use named joints to transfer poses. See the [loading instructions](../README.md#mujoco) and [resource manifest](../source.json).
+The arm embeds the 13 URDF material definitions so standalone viewers and DigitalTwin_DM use the same palette. Keep the mesh and contact paths inside `DM/` intact. Point existing full-scene scripts to `dm_grasp_scene.xml`. Its three free objects still precede the robot in the state arrays. The standalone arm has no free objects, so use named joints to transfer poses. See the [loading instructions](../README.md#mujoco) and [resource manifest](../source.json).
 
 ### Wrist cameras
 
-RS and DM share the four camera and bracket definitions in [Camera/](../Camera/README.md). The DM `end_link` and the assembly's `gripper_end` are aligned at the fingertip TCP. Both DM entry points provide the optical views below. They follow the wrist without adding a housing, bracket, mass or collision geometry. Calibrate the actual extrinsics for a physical installation.
+Both XML files open without a wrist camera. To mount a D405 on the `end_link` frame, run `python -m tools.wrist_cameras DM/mjcf/dm_arm.xml d405` from the repository root. The [camera loader](../Camera/README.md#mount-a-camera) also supports the grasp scene and the soft gripper.
+
+DigitalTwin_DM adds the following optical views at startup without adding a housing, bracket, mass or collision geometry.
 
 | Camera | MuJoCo name |
 | --- | --- |
@@ -52,7 +54,7 @@ RS and DM share the four camera and bracket definitions in [Camera/](../Camera/R
 | Orbbec Gemini 2 | `wrist_gemini2_rgb` |
 | 32×32 UVC ET-S231 | `wrist_uvc32_rgb` |
 
-Use `renderer.update_scene(data, camera="wrist_rgb")` to select a view. The grasp scene also retains the fixed `overhead_rgb` camera.
+In DigitalTwin_DM, select a view with `renderer.update_scene(data, camera="wrist_rgb")`. The fixed `overhead_rgb` camera remains in the grasp scene even when no wrist camera is attached.
 
 ### Seven motor controls
 

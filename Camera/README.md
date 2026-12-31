@@ -4,6 +4,35 @@ This directory provides 32×32 UVC, RealSense D405, RealSense D435i and Orbbec G
 
 本目录提供 B601-RS 与 B601-DM 通用的 32×32 UVC、RealSense D405、RealSense D435i 和 Orbbec Gemini 2 四套相机装配资源。两款机械臂共用相机本体、支架及网格，可复用同一套相机装配 URDF；接入各自机械臂时需对齐腕部安装参考系。资源包含安装位置、安装螺钉参考系及光学坐标系，与 `reBot_Arm_DigitalTwin_RS` 中已验证的版本一致。
 
+<a id="mount-a-camera"></a>
+## Mount a camera · 选装腕部相机
+
+Direct URDF and MJCF loading leaves the wrist empty. The grasp scenes retain `overhead_rgb`. The same [loader](../tools/wrist_cameras.py) works with standard and soft grippers on either arm. Run from the repository root with MuJoCo installed.
+
+直接打开 URDF 或 MJCF 时默认不带腕部相机。抓取场景保留 `overhead_rgb`。两款机械臂的标准和柔性夹爪均可选装。安装 MuJoCo 后，在仓库根目录任选一条命令预览。
+
+```bash
+python -m tools.wrist_cameras DM/mjcf/dm_arm.xml d405
+python -m tools.wrist_cameras RS/mjcf/rs_grasp_scene.xml d435i
+```
+
+```python
+import mujoco as mj
+from tools.wrist_cameras import WristCameraAssemblies
+
+path = "DM/mjcf/dm_grasp_scene.xml"
+cameras = WristCameraAssemblies.load(path, "d405")
+model = cameras.model
+data = mj.MjData(model)
+cameras.select("gemini2")
+mj.mj_forward(model, data)
+print(model.camera("wrist_rgb").fovy)
+```
+
+Use `d405`, `d435i`, `gemini2` or `uvc32`. The loader attaches the assembly at the TCP and switches visible geometry, contact hulls and `wrist_rgb` together. Call `mj_forward` after a switch before rendering. Load the original XML directly to return to the bare arm. The loader leaves files on disk unchanged.
+
+可选 `d405`、`d435i`、`gemini2` 或 `uvc32`。加载器在 TCP 所在的掌座上安装相机，同步切换机身、支架、碰撞和 `wrist_rgb` 视角。切换后先调用 `mj_forward` 再渲染。选装只影响当前内存中的模型，重新打开原 XML 即可恢复裸机。
+
 ## Cameras and mounts · 相机与支架
 
 ![三种支架及 UVC 板卡正反面 / Three bracket designs and both sides of the UVC module](images/wrist-mounts.png)
@@ -79,8 +108,8 @@ Camera/
 ├── mjcf/
 │   ├── assets.xml             Mesh, texture and material definitions
 │   ├── geoms.xml              Camera bodies, brackets and contact geometry
-│   ├── wrist_rgb.xml          Default D405 optical view for both arms
-│   └── extra_views.xml        Three additional fixed views for DM
+│   ├── wrist_rgb.xml          D405 optics for the optional assembly and twin views
+│   └── extra_views.xml        Three additional fixed views for DigitalTwin_DM
 ├── source/                    Original Xacro and CAD files for rebuilding
 ├── textures/                  Optical coatings, front panels and PCB artwork
 ├── urdf/                      One mounting assembly per camera
@@ -91,8 +120,9 @@ Camera/
 
 | Consumer / 使用方 | Files loaded / 使用内容 |
 | --- | --- |
-| DM · MuJoCo | [wrist_rgb.xml](mjcf/wrist_rgb.xml) and [extra_views.xml](mjcf/extra_views.xml) supply four fixed optical views. 只载入四个固定视角。 |
-| RS · MuJoCo | [assets.xml](mjcf/assets.xml), [geoms.xml](mjcf/geoms.xml), [cameras.xml](meshes/collision/cameras.xml) and [wrist_rgb.xml](mjcf/wrist_rgb.xml) define the assemblies and default view. The [switching configuration](config/wrist_cameras.json) selects one at runtime. 加载机身、支架、碰撞和默认视角，运行时按配置切换。 |
+| Standard models / 标准模型 | Both arms and their grasp scenes load without `Camera/`. 默认本体和抓取场景不读取本目录。 |
+| DigitalTwin_DM | [wrist_rgb.xml](mjcf/wrist_rgb.xml) and [extra_views.xml](mjcf/extra_views.xml) provide four fixed optical views. 保留四个固定视角，无相机外壳。 |
+| Optional assembly / 选装相机与 DigitalTwin_RS | [assets.xml](mjcf/assets.xml), [geoms.xml](mjcf/geoms.xml), [cameras.xml](meshes/collision/cameras.xml) and [wrist_rgb.xml](mjcf/wrist_rgb.xml) define the assemblies and default view. The [switching configuration](config/wrist_cameras.json) selects one at runtime. 加载机身、支架、碰撞和默认视角，运行时按配置切换。 |
 | URDF and web / 网页 | The selected [assembly URDF](urdf/) references meshes and textures. 网页按所选相机读取网格与贴图。 |
 | Rebuilding / 重建 | [source/](source/) contains the original mounting CAD and Xacro files. 原始文件供开发工具重新生成模型使用。 |
 | Documentation / 说明 | [images/](images/) contains previews. [licenses/](licenses/) and [source.json](source.json) record licensing and provenance. 预览图、许可和来源记录不参与仿真。 |
@@ -175,7 +205,7 @@ python3 tools/build-wrist-camera-urdfs.py
 
 ## Update MuJoCo · 同步 MuJoCo
 
-更新相机 URDF 后，在 `reBot_Arm_description/` 目录执行下方命令。转换工具使用 NumPy、SciPy 和 pycollada。它独立生成[相机资源](mjcf/assets.xml)、[掌座上的几何体](mjcf/geoms.xml)、[碰撞网格](meshes/collision/cameras.xml)和[切换配置](config/wrist_cameras.json)，并导出 D435i 机身的分块 STL 和带纹理坐标的 OBJ。整臂通过 `include` 加载这些资源。
+更新相机 URDF 后，在 `reBot_Arm_description/` 目录执行下方命令。转换工具使用 NumPy、SciPy 和 pycollada。它独立生成[相机资源](mjcf/assets.xml)、[掌座上的几何体](mjcf/geoms.xml)、[碰撞网格](meshes/collision/cameras.xml)和[切换配置](config/wrist_cameras.json)，并导出 D435i 机身的分块 STL 和带纹理坐标的 OBJ。选装时，相机工具在内存中引用这些资源。
 
 After updating the camera URDFs, run the following commands from `reBot_Arm_description/` with NumPy, SciPy and pycollada installed. The converter generates the wrist includes, D435i meshes, textured OBJ files, collision hulls and switch configuration. It leaves the arm XML unchanged.
 

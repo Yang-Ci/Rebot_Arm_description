@@ -6,9 +6,9 @@
 |:--:|:--:|
 | [![Standard gripper · 默认夹爪](../RS/images/rs-standard-gripper.jpg)](../RS/images/rs-standard-gripper.jpg) | [![Soft gripper · 柔性夹爪](images/rs-soft-gripper.jpg)](images/rs-soft-gripper.jpg) |
 
-The left image shows the standard fingers. The right image shows the soft fingers fitted to the same mechanism. Open the model for your arm below. Keep `Soft_Gripper/`, `Camera/` and the selected arm directory together.
+The left image shows the standard fingers. The right image shows the soft fingers fitted to the same mechanism. Open the model for your arm below. Keep `Soft_Gripper/` beside the selected arm directory. Add `Camera/` and the [loader](../Camera/README.md#mount-a-camera) only for a wrist camera.
 
-左图为默认夹爪，右图为同一机构换装柔性夹指后的效果。请按型号选择下表中的文件，保留 `Soft_Gripper/`、`Camera/` 和对应的机械臂目录。
+左图为默认夹爪，右图为同一机构换装柔性夹指后的效果。请按型号选择下表中的文件，保留 `Soft_Gripper/` 和对应的机械臂目录。选装腕部相机时再加入 `Camera/` 和[加载工具](../Camera/README.md#mount-a-camera)。
 
 | Arm / 型号 | Assembly / 装配图 | URDF | MuJoCo | Grasp scene / 抓取场景 |
 | --- | --- | --- | --- | --- |

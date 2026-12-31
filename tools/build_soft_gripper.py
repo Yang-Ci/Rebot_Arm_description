@@ -97,7 +97,7 @@ def mjcf(path, arm, hulls):
     model = ET.parse(path).getroot()
     model.set("model", SOFT_MJCF[arm])
     asset = model.find("asset")
-    # The compiler resolves assets relative to the model. Keep Camera as a sibling.
+    # Resolve the arm mesh includes relative to the kit directory.
     for item in model.iter("include"):
         item.set("file", item.get("file").replace("../meshes/", f"../../{arm}/meshes/"))
     for mesh in asset.findall("mesh"):

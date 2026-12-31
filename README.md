@@ -14,7 +14,7 @@
 | MuJoCo arm with the standard gripper and seven motors | [dm_arm.xml](DM/mjcf/dm_arm.xml) | [rs_arm.xml](RS/mjcf/rs_arm.xml) |
 | MuJoCo tabletop, grasp objects and overhead camera | [dm_grasp_scene.xml](DM/mjcf/dm_grasp_scene.xml) | [rs_grasp_scene.xml](RS/mjcf/rs_grasp_scene.xml) |
 
-**Load just one file.** Each scene includes the corresponding arm. Each arm loads its meshes, contacts and wrist camera definitions. The other arm, optional gripper, development tools and tests stay unloaded.
+**Open one entry point.** Both arms ship without a wrist camera. The grasp scenes include the corresponding arm and a fixed overhead camera. The standard models work with just the selected arm directory.
 
 ## Grippers
 
@@ -36,7 +36,16 @@ The simulation treats the soft fingers as rigid in their unloaded shape. It uses
 |:--:|:--:|
 | [![Orbbec Gemini 2 wrist mount and close-up](Camera/images/gemini2-mujoco.png)](Camera/images/gemini2-mujoco.png) | [![UVC 32 × 32 mm wrist mount and close-up](Camera/images/uvc32-mujoco.png)](Camera/images/uvc32-mujoco.png) |
 
-Select a camera name to open its assembly URDF or an image to see the full-size view. DM provides four fixed optical views. RS starts with the D405. Use [WristCameraAssemblies](tools/wrist_cameras.py) to switch the camera body, mount, contacts and optical pose together.
+The four wrist cameras are optional for both arms. Select a name to open the assembly URDF or an image for the full-size view. To preview a camera in MuJoCo, run either command from the repository root.
+
+```bash
+python -m tools.wrist_cameras DM/mjcf/dm_arm.xml d405
+python -m tools.wrist_cameras RS/mjcf/rs_grasp_scene.xml d435i
+```
+
+Use `d405`, `d435i`, `gemini2` or `uvc32` with any arm or grasp scene, including the soft gripper. The [camera loader](tools/wrist_cameras.py) adds the housing, mount, contacts and `wrist_rgb` view in memory. The XML on disk stays unchanged. [Python example](Camera/README.md#mount-a-camera)
+
+The digital twins enable their own camera settings at startup. DigitalTwin_DM provides four optical views without a housing. DigitalTwin_RS mounts the D405 and supports switching cameras.
 
 [Camera files and their uses](Camera/README.md#camera-files) · [Mount comparison](Camera/images/wrist-mounts.png) · [Camera parameters](Camera/config/wrist_cameras.json)
 
@@ -67,14 +76,14 @@ mj.mj_step(model, data)
 reBot_Arm_description/
 ├── DM/              config/  images/  licenses/  meshes/  mjcf/  urdf/
 ├── RS/              config/  images/  licenses/  meshes/  mjcf/  urdf/
-├── Camera/          Four cameras, mounts, textures, contacts and optical poses
+├── Camera/          Optional wrist cameras, mounts, textures, contacts and optical poses
 ├── Soft_Gripper/    Optional kit, source CAD, shared meshes and entry points
 ├── tools/           Exporters, contact builders, camera selection and verification
 ├── tests/           Developer regression tests
 └── source.json      Sources, revisions and file digests
 ```
 
-- **Copying models** requires the selected arm and its sibling `Camera/` for MuJoCo. Standard URDF alone needs only `urdf/` and `meshes/` inside the arm directory. URDF mesh paths are relative to the URDF file. The ROS 2 packages generate `package://rebotarm_description/…` paths at build time.
+- **Copying models** requires just `DM/` or `RS/` for the standard arm and scene. Add the sibling `Camera/` and `tools/wrist_cameras.py` for the optional MuJoCo assembly. Standard URDF alone needs only `urdf/` and `meshes/` inside the arm directory. URDF mesh paths are relative to the URDF file. The ROS 2 packages generate `package://rebotarm_description/…` paths at build time.
 - **Contacts** use `meshes/collision/arm.xml` and `meshes/collision/gripper.xml` per arm. Display meshes live in `meshes/visual/`. Each model retains its own dimensions, joints, inertial data and collision geometry.
 
 ## Development and synchronization

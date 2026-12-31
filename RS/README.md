@@ -2,13 +2,13 @@
 
 [简体中文](README_zh.md) · [English](README.md) · [URDF](urdf/reBot_Arm_RS.urdf) · [MuJoCo arm](mjcf/rs_arm.xml) · [Grasp scene](mjcf/rs_grasp_scene.xml) · [Sources and licenses](THIRD_PARTY_MODELS.md)
 
-![B601-RS with STEP assembly finishes, black base plate, silver trim and wrist camera](images/rs-step.png)
+![B601-RS with the standard gripper above the grasp table](images/rs-step.png)
 
-Keep `RS/` and `Camera/` side by side for MuJoCo. URDF and MJCF share 42 arm meshes. The camera assemblies include 67 STL meshes, 10 textured OBJ meshes and four PNG textures. The ready-to-load models work without ROS or CAD tools.
+The standard arm and grasp scene work with just `RS/`. URDF and MJCF share 42 arm meshes. All four wrist cameras are optional. You can load the models without ROS or CAD tools.
 
 | Task | Entry point | What to expect |
 | --- | --- | --- |
-| Inspect the arm in MuJoCo | [mjcf/rs_arm.xml](mjcf/rs_arm.xml) | Seven actuators and a D405 wrist camera by default |
+| Inspect the arm in MuJoCo | [mjcf/rs_arm.xml](mjcf/rs_arm.xml) | Seven actuators, no wrist camera attached |
 | Test contact, grasp and release | [mjcf/rs_grasp_scene.xml](mjcf/rs_grasp_scene.xml) | The same arm with a table, objects and an overhead camera |
 | Load RViz, MoveIt or a web viewer | [urdf/reBot_Arm_RS.urdf](urdf/reBot_Arm_RS.urdf) | 40 visual meshes also provide collision surfaces. Preserve paths and filename case |
 | Compute kinematics and dynamics | [../tools/pinocchio_model.py](../tools/pinocchio_model.py) | Six arm axes and two slides, `nq = nv = 8` |
@@ -21,12 +21,10 @@ Run `python3 -m pip install mujoco numpy` from `reBot_Arm_description/`. The exa
 ```python
 import mujoco as mj
 from tools.gripper import Pinion
-from tools.wrist_cameras import WristCameraAssemblies
 
 path = "RS/mjcf/rs_grasp_scene.xml"
 model = mj.MjModel.from_xml_path(path)
 data = mj.MjData(model)
-WristCameraAssemblies(model, path).select("d435i")
 travel = 0.025
 for joint in ("joint7", "joint_left", "joint_right"):
     data.joint(joint).qpos[0] = travel
@@ -35,7 +33,7 @@ mj.mj_forward(model, data)
 print(data.site("tcp").xpos, data.joint("pinion_joint").qpos[0])
 ```
 
-`select()` accepts `d405`, `d435i`, `gemini2` and `uvc32`. See the [mounting frames and assembly images](../Camera/README.md). UVC32 models the ET-S231 board on the official mount. Calibrate the optical parameters on the device.
+To try a D435i, run `python -m tools.wrist_cameras RS/mjcf/rs_grasp_scene.xml d435i` from the repository root. The [Python API](../Camera/README.md#mount-a-camera) switches among `d405`, `d435i`, `gemini2` and `uvc32`. DigitalTwin_RS mounts the D405 at startup.
 
 ## Joint frames and limits
 
@@ -59,7 +57,7 @@ Each finger moves 0–50 mm, giving a nominal 0–100 mm opening. URDF uses `pin
 | --- | ---: | --- |
 | Base and six links | 379 | [arm.xml](meshes/collision/arm.xml) |
 | Palm, fingers and racks | 113 | [gripper.xml](meshes/collision/gripper.xml) |
-| Four wrist camera assemblies | 120 | [cameras.xml](../Camera/meshes/collision/cameras.xml), with 25 / 38 / 38 / 19 active by model |
+| Optional wrist camera assemblies | 120 | [cameras.xml](../Camera/meshes/collision/cameras.xml), with 25 / 38 / 38 / 19 active by model |
 
 [Gripper hulls](images/rs-gripper-contacts.png) · [Wrist camera hulls](images/rs-wrist-contacts.png)
 
@@ -94,7 +92,7 @@ flowchart TD
     V --> A
     V --> B
     C --> B
-    W[Four cameras and mounts] --> B
+    W[Optional cameras and mounts] -.-> M
     A --> R[RViz / MoveIt / Pinocchio]
     B --> M[MuJoCo arm and grasp scene]
 ```
@@ -119,4 +117,4 @@ python3 tools/build_rs_finishes.py ../hardware/reBot_B601_RS/reBot_B601_RS_v1.0_
 python3 tools/build_wrist_cameras.py --check
 ```
 
-See [Camera/config/wrist_cameras.json](../Camera/config/wrist_cameras.json) for the shared calibration. The grasp scene matches the RS digital twin’s 70° overhead view, elliptic friction cone and grasp object contact parameters. Update `RS/` and `Camera/` together and use named joints.
+See [Camera/config/wrist_cameras.json](../Camera/config/wrist_cameras.json) for the shared calibration. The grasp scene matches the RS digital twin’s 70° overhead view, elliptic friction cone and grasp object contact parameters. Keep `RS/` and `Camera/` in sync when using a wrist camera. Use named joints.
