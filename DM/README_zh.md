@@ -7,7 +7,7 @@
   </strong>
 </p>
 
-DM 使用一份彩色机械臂定义。运行 MuJoCo 时，保留同一级的 `DM/` 和 [`Camera/`](../Camera/README.md)。两款型号的加载方法见[总览](../README.md)。
+DM 使用一份彩色机械臂定义。运行 MuJoCo 时，保留同一级的 `DM/` 和 [`Camera/`](../Camera/README.md)。两款型号的加载方法见[总览](../README_zh.md)。
 
 | 目录 | 内容 |
 | --- | --- |
@@ -39,7 +39,7 @@ DM 沿用自己的机械结构，按官方 [B601-DM v1.1 STEP](https://github.co
 | [`dm_arm.xml`](mjcf/dm_arm.xml) | 彩色机械臂、夹爪、七路电机和腕部视角，适合正运动学与自定义场景 | 9 / 9 / 7 |
 | [`dm_grasp_scene.xml`](mjcf/dm_grasp_scene.xml) | 引用本体，加入地面、桌面、三个物体、IK 目标和 `overhead_rgb`，供 DigitalTwin_DM 默认加载 | 30 / 27 / 7 |
 
-本体直接写入 URDF 中 13 个材质定义的颜色，独立查看器和 DigitalTwin_DM 使用相同配色。一起复制 `DM/` 和 `Camera/` 目录以保留网格和碰撞文件的相对路径。原来直接加载彩色整场景的脚本请改用 `dm_grasp_scene.xml`。抓取场景保留了原来的状态顺序，三个物体在前，机械臂在后。本体入口不含自由物体，不能直接复用整场景的状态数组。加载和校验方法见[上一级说明](../README.md#mujoco)，来源与哈希见 [`source.json`](../source.json)。
+本体直接写入 URDF 中 13 个材质定义的颜色，独立查看器和 DigitalTwin_DM 使用相同配色。一起复制 `DM/` 和 `Camera/` 目录以保留网格和碰撞文件的相对路径。原来直接加载彩色整场景的脚本请改用 `dm_grasp_scene.xml`。抓取场景保留了原来的状态顺序，三个物体在前，机械臂在后。本体入口不含自由物体，不能直接复用整场景的状态数组。加载和校验方法见[上一级说明](../README_zh.md#mujoco)，来源与哈希见 [`source.json`](../source.json)。
 
 ### 腕部相机
 

@@ -7,7 +7,7 @@
   </strong>
 </p>
 
-DM uses one colored arm definition. Keep `DM/` and [`Camera/`](../Camera/README.md) as siblings for MuJoCo. See the [overview](../README_en.md) for both arms.
+DM uses one colored arm definition. Keep `DM/` and [`Camera/`](../Camera/README.md) as siblings for MuJoCo. See the [overview](../README.md) for both arms.
 
 | Directory | Contents |
 | --- | --- |
@@ -39,7 +39,7 @@ To regenerate STEP surfaces, run `python tools/build_dm_visuals.py ../hardware/r
 | [`dm_arm.xml`](mjcf/dm_arm.xml) | Colored robot, gripper, seven motors and wrist views for forward kinematics or custom scenes | 9 / 9 / 7 |
 | [`dm_grasp_scene.xml`](mjcf/dm_grasp_scene.xml) | Includes the arm and adds the floor, table, three objects, IK target and `overhead_rgb`. Default for DigitalTwin_DM. | 30 / 27 / 7 |
 
-The arm embeds the 13 URDF material definitions so standalone viewers and DigitalTwin_DM use the same palette. Copy both `DM/` and `Camera/` to preserve mesh and contact paths. Point existing full-scene scripts to `dm_grasp_scene.xml`. Its three free objects still precede the robot in the state arrays. The standalone arm has no free objects, so use named joints to transfer poses. See the [loading instructions](../README_en.md#mujoco) and [resource manifest](../source.json).
+The arm embeds the 13 URDF material definitions so standalone viewers and DigitalTwin_DM use the same palette. Copy both `DM/` and `Camera/` to preserve mesh and contact paths. Point existing full-scene scripts to `dm_grasp_scene.xml`. Its three free objects still precede the robot in the state arrays. The standalone arm has no free objects, so use named joints to transfer poses. See the [loading instructions](../README.md#mujoco) and [resource manifest](../source.json).
 
 ### Wrist cameras
 

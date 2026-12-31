@@ -1,24 +1,48 @@
-# reBot Arm B601 机械臂模型
+# reBot Arm B601 models
 
-[English](README_en.md) · [DM 说明](DM/README_zh.md) · [RS 说明](RS/README_zh.md) · [腕部相机](Camera/README.md) · [柔性夹爪](Soft_Gripper/README.md)
+[简体中文](README_zh.md) · [DM guide](DM/README.md) · [RS guide](RS/README.md) · [Grippers](#grippers) · [Wrist cameras](#wrist-cameras)
 
 | B601-DM | B601-RS |
 |:--:|:--:|
-| [![DM 彩色整臂](DM/images/dm-arm.png)](DM/README_zh.md) | [![RS 彩色整臂](RS/images/rs-arm.png)](RS/README_zh.md) |
+| [![DM arm](DM/images/dm-arm.png)](DM/README.md) | [![RS arm](RS/images/rs-arm.png)](RS/README.md) |
 
-## 选一个入口
+## Choose one entry point
 
-| 用途 | DM | RS |
+| Task | DM | RS |
 | --- | --- | --- |
-| ROS 2、RViz、MoveIt、网页和运动学 | [reBot_Arm_DM.urdf](DM/urdf/reBot_Arm_DM.urdf) | [reBot_Arm_RS.urdf](RS/urdf/reBot_Arm_RS.urdf) |
-| MuJoCo 整臂，含标准夹爪和 7 路电机 | [dm_arm.xml](DM/mjcf/dm_arm.xml) | [rs_arm.xml](RS/mjcf/rs_arm.xml) |
-| MuJoCo 抓取，含桌面、物体和俯视相机 | [dm_grasp_scene.xml](DM/mjcf/dm_grasp_scene.xml) | [rs_grasp_scene.xml](RS/mjcf/rs_grasp_scene.xml) |
+| ROS 2, RViz, MoveIt, web and kinematics | [reBot_Arm_DM.urdf](DM/urdf/reBot_Arm_DM.urdf) | [reBot_Arm_RS.urdf](RS/urdf/reBot_Arm_RS.urdf) |
+| MuJoCo arm with the standard gripper and seven motors | [dm_arm.xml](DM/mjcf/dm_arm.xml) | [rs_arm.xml](RS/mjcf/rs_arm.xml) |
+| MuJoCo tabletop, grasp objects and overhead camera | [dm_grasp_scene.xml](DM/mjcf/dm_grasp_scene.xml) | [rs_grasp_scene.xml](RS/mjcf/rs_grasp_scene.xml) |
 
-**每次只需加载一个入口。** 抓取场景会引用同型号整臂。整臂会自动读入碰撞、显示网格和腕部相机定义。URDF、另一款机械臂、柔性夹爪、工具和测试都不会跟着启动。
+**Load just one file.** Each scene includes the corresponding arm. Each arm loads its meshes, contacts and wrist camera definitions. The other arm, optional gripper, development tools and tests stay unloaded.
+
+## Grippers
+
+| Standard gripper | Soft gripper |
+|:--:|:--:|
+| [![Standard gripper](RS/images/rs-standard-gripper.jpg)](RS/images/rs-standard-gripper.jpg) | [![Soft gripper](Soft_Gripper/images/rs-soft-gripper.jpg)](Soft_Gripper/images/rs-soft-gripper.jpg) |
+
+The arm and grasp scene load the standard gripper by default. The soft fingers on the right attach to the sliders with separate mounts. The [soft gripper kit](Soft_Gripper/README.md) includes complete models, mounting dimensions and STEP files.
+
+The simulation treats the soft fingers as rigid in their unloaded shape. It uses the standard gripper’s mass, inertia and TCP. Recalibrate these values for the physical kit.
+
+## Wrist cameras
+
+| [RealSense D405](Camera/urdf/d405.urdf) | [RealSense D435i](Camera/urdf/d435i.urdf) |
+|:--:|:--:|
+| [![RealSense D405 wrist mount and close-up](Camera/images/d405-mujoco.png)](Camera/images/d405-mujoco.png) | [![RealSense D435i wrist mount and close-up](Camera/images/d435i-mujoco.png)](Camera/images/d435i-mujoco.png) |
+
+| [Orbbec Gemini 2](Camera/urdf/gemini2.urdf) | [UVC 32 × 32 mm](Camera/urdf/uvc32.urdf) |
+|:--:|:--:|
+| [![Orbbec Gemini 2 wrist mount and close-up](Camera/images/gemini2-mujoco.png)](Camera/images/gemini2-mujoco.png) | [![UVC 32 × 32 mm wrist mount and close-up](Camera/images/uvc32-mujoco.png)](Camera/images/uvc32-mujoco.png) |
+
+Select a camera name to open its assembly URDF or an image to see the full-size view. DM provides four fixed optical views. RS starts with the D405. Use [WristCameraAssemblies](tools/wrist_cameras.py) to switch the camera body, mount, contacts and optical pose together.
+
+[Camera files and their uses](Camera/README.md#camera-files) · [Mount comparison](Camera/images/wrist-mounts.png) · [Camera parameters](Camera/config/wrist_cameras.json)
 
 ## MuJoCo
 
-在 `reBot_Arm_description/` 目录下运行。把 `RS` 换成 `DM` 即可切换型号。
+Run from `reBot_Arm_description/` with `mujoco` installed. Change `RS` to `DM` for the other arm.
 
 ```python
 from pathlib import Path
@@ -32,31 +56,29 @@ print([model.actuator(i).name for i in range(model.nu)])
 mj.mj_step(model, data)
 ```
 
-- 两款都用 `data.ctrl[0:6]` 控制六个手臂关节，`data.ctrl[6]` 控制夹爪。`motor` 接收力矩或驱动力指令。目标位置需要配合控制器使用。
-- DM 继续支持 `data.qfrc_applied`。用外力单独控制时保持 `data.ctrl[:] = 0`，避免同一自由度重复施力。抓取场景含自由物体，按关节名称查找速度索引。
-- 两款夹爪单侧行程均为 0–50 mm。直接设置位姿时，DM 左右指位移分别为 `q`、`-q`，RS 的两个滑块均为 `q`。齿轮关系见各自说明。
-- RS 抓取场景沿用 [RS 数字孪生的场景](https://github.com/Yang-Ci/reBot_Arm_DigitalTwin_RS/commit/130c65075cfe0116a961e622ef39539331539a1e)，俯视相机垂直视场角为 70°，采用椭圆摩擦锥和 `impratio="100"`，三个抓取物共用 `solimp="0.4 0.995 0.0005"`。
+- `data.ctrl[0:6]` commands arm torques and `data.ctrl[6]` commands gripper force. Use a controller for position targets. Each arm keeps its own motor limits.
+- DM still supports `data.qfrc_applied`. For external-force control alone, keep `data.ctrl[:] = 0` to avoid double actuation. Use joint names to locate DOFs since scenes include free objects.
+- Each slide travels 0–50 mm. For direct pose assignment use `q` and `-q` for the two DM fingers and `q` for both RS slides. See the arm guides for pinion coupling.
+- The RS scene matches [the RS digital twin](https://github.com/Yang-Ci/reBot_Arm_DigitalTwin_RS/commit/130c65075cfe0116a961e622ef39539331539a1e). It uses a 70° vertical overhead field of view, an elliptic friction cone, `impratio="100"` and `solimp="0.4 0.995 0.0005"` on all three grasp objects.
 
-## 模型和共用资源
+## Models and shared assets
 
 ```text
 reBot_Arm_description/
 ├── DM/              config/  images/  licenses/  meshes/  mjcf/  urdf/
 ├── RS/              config/  images/  licenses/  meshes/  mjcf/  urdf/
-├── Camera/          四种腕部相机、安装支架、贴图、碰撞和标定参数
-├── Soft_Gripper/    选装夹爪的源文件、共用网格与独立入口
-├── tools/           导出、重建碰撞、切换相机和检查模型
-├── tests/           开发回归测试
-└── source.json      模型来源、版本与文件校验值
+├── Camera/          Four cameras, mounts, textures, contacts and optical poses
+├── Soft_Gripper/    Optional kit, source CAD, shared meshes and entry points
+├── tools/           Exporters, contact builders, camera selection and verification
+├── tests/           Developer regression tests
+└── source.json      Sources, revisions and file digests
 ```
 
-- **复制模型**时，把 `Camera/` 和所需型号目录放在同一级。只使用标准 URDF 时，保留该型号的 `urdf/` 与 `meshes/` 即可。相对路径以 URDF 所在目录为准。ROS 2 安装过程会自动生成 `package://rebotarm_description/…` 路径。
-- **碰撞**统一在 `meshes/collision/` 下，`arm.xml` 和 `gripper.xml` 分别提供机身和夹爪碰撞网格。显示网格在 `meshes/visual/`。两个型号保留各自的尺寸、关节、惯量和接触几何。
-- **腕部相机**共用 [Camera](Camera/README.md) 中的 D405、D435i、Gemini 2 和 UVC32。DM 保留四个固定光学视角，RS 默认装 D405，通过 [WristCameraAssemblies](tools/wrist_cameras.py) 切换外壳、碰撞与光学参数。
-- **柔性夹爪**另选 [Soft_Gripper](Soft_Gripper/README.md) 中的入口。仿真采用未变形的刚性近似，质量、惯量和 TCP 沿用标准夹爪，实机使用前需要重新标定。
+- **Copying models** requires the selected arm and its sibling `Camera/` for MuJoCo. Standard URDF alone needs only `urdf/` and `meshes/` inside the arm directory. URDF mesh paths are relative to the URDF file. The ROS 2 packages generate `package://rebotarm_description/…` paths at build time.
+- **Contacts** use `meshes/collision/arm.xml` and `meshes/collision/gripper.xml` per arm. Display meshes live in `meshes/visual/`. Each model retains its own dimensions, joints, inertial data and collision geometry.
 
-## 开发与同步
+## Development and synchronization
 
-本仓库集中维护模型和生成工具。两个数字孪生分别携带运行所需的型号和相机资源，更新时一起同步，避免只替换 XML。仅使用 MuJoCo 时安装 `mujoco` 即可。模型维护可执行 `python tools/verify_models.py` 检查文件与引用。重建说明见 [DM](DM/README_zh.md)、[RS](RS/README_zh.md) 和 [Camera](Camera/README.md)。
+Maintain models and exporters here. Each standalone digital twin carries its own runtime subset. Synchronize the arm and its camera dependencies together. Use `python tools/verify_models.py` to check references and digests. See the [DM](DM/README.md), [RS](RS/README.md) and [camera](Camera/README.md) guides for rebuilding.
 
-[模型来源](source.json) · [RS 第三方资源](RS/THIRD_PARTY_MODELS.md) · [DM 许可](DM/licenses/CERN-OHL-W-2.0.txt) · [相机来源](Camera/source.json) · [柔性夹爪来源](Soft_Gripper/source.json)
+[Provenance](source.json) · [RS third-party assets](RS/THIRD_PARTY_MODELS.md) · [DM license](DM/licenses/CERN-OHL-W-2.0.txt) · [Camera sources](Camera/source.json) · [Soft gripper sources](Soft_Gripper/source.json)

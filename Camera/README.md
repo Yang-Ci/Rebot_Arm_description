@@ -1,10 +1,10 @@
-# B601-RS / B601-DM 通用腕部相机描述 / Shared Wrist Camera Assemblies
-
-本目录提供 B601-RS 与 B601-DM 通用的 32×32 UVC、RealSense D405、RealSense D435i 和 Orbbec Gemini 2 四套相机装配资源。两款机械臂共用相机本体、支架及网格，可复用同一套相机装配 URDF；接入各自机械臂时需对齐腕部安装参考系。资源包含安装位置、安装螺钉参考系及光学坐标系，与 `reBot_Arm_DigitalTwin_RS` 中已验证的版本一致。
+# B601 wrist cameras · 通用腕部相机
 
 This directory provides 32×32 UVC, RealSense D405, RealSense D435i and Orbbec Gemini 2 camera assemblies shared by B601-RS and B601-DM. Both arms share the camera bodies, brackets and meshes and can reuse the same camera assembly URDFs after aligning their wrist mounting reference frames. The assets include mounting poses, screw reference frames and optical frames and match the tested version in `reBot_Arm_DigitalTwin_RS`.
 
-## 相机与支架 / Cameras and mounts
+本目录提供 B601-RS 与 B601-DM 通用的 32×32 UVC、RealSense D405、RealSense D435i 和 Orbbec Gemini 2 四套相机装配资源。两款机械臂共用相机本体、支架及网格，可复用同一套相机装配 URDF；接入各自机械臂时需对齐腕部安装参考系。资源包含安装位置、安装螺钉参考系及光学坐标系，与 `reBot_Arm_DigitalTwin_RS` 中已验证的版本一致。
+
+## Cameras and mounts · 相机与支架
 
 ![三种支架及 UVC 板卡正反面 / Three bracket designs and both sides of the UVC module](images/wrist-mounts.png)
 
@@ -18,7 +18,7 @@ The original mount poses and hole patterns are preserved. The DigitalTwin web vi
 
 [camera_visuals.py](../tools/camera_visuals.py) builds the windows, optics, fasteners, chamfers and board components. These additions carry no mass or contact geometry. The browser and MuJoCo share textures for the lenses, front windows and silkscreen. The original assembly poses retain some internal overlap between the rear of the D405 housing and its cradle. Check physical clearances before fabrication.
 
-## MuJoCo 装配预览 / MuJoCo Assembly Previews
+## MuJoCo assembly previews · 装配预览
 
 以下四张 MuJoCo 仿真截图以 B601-RS 为展示平台，展示 RS、DM 共用的四款相机及支架装配。
 
@@ -28,7 +28,7 @@ These four MuJoCo simulation screenshots use B601-RS to illustrate the camera an
 
 ![32×32 UVC：MuJoCo 腕部相机装配截图 / MuJoCo wrist camera assembly](images/uvc32-mujoco.png)
 
-UVC 表示 USB 视频设备类别，32×32 mm 指去掉工艺边后的板卡尺寸。[Seeed 的 UVC 支架](https://www.seeedstudio.com/reBot-UVC-32x32-Wrist-camera-bracket-kit-p-7043.html) 兼容多款相机。本项目按 [B601 配件表](../README.md) 列出的 [ET-S231 120°](https://www.seeedstudio.com/ET-S231-120-USB-Camera-p-6683.html) 建模，切换标识仍为 `uvc32`。
+UVC 表示 USB 视频设备类别，32×32 mm 指去掉工艺边后的板卡尺寸。[Seeed 的 UVC 支架](https://www.seeedstudio.com/reBot-UVC-32x32-Wrist-camera-bracket-kit-p-7043.html) 兼容多款相机。本项目按 [B601 配件表](../README_zh.md) 列出的 [ET-S231 120°](https://www.seeedstudio.com/ET-S231-120-USB-Camera-p-6683.html) 建模，切换标识仍为 `uvc32`。
 
 按 [ET-S231 尺寸图](https://media-cdn.seeedstudio.com/media/wysiwyg/111-photo/S231.hard.png)，板卡为 32×32×1.6 mm，孔中心距 28×28 mm，板上通孔直径 2.2 mm。官方 `UVC32_mount.step` 给出相同的孔距和直径 1.9 mm 的支架底孔。相机外观包括方形镜座、M12 镜筒、调焦环和背面四针接口。镜筒轮廓和元件布局根据照片近似还原，未装防尘盖和外接线缆。见 [UVC 装配 URDF](urdf/uvc32.urdf)。
 
@@ -58,40 +58,46 @@ Gemini 2 相机及 D435 / Gemini 2 支架。装配描述：[`urdf/gemini2.urdf`]
 
 Gemini 2 camera with the D435 / Gemini 2 bracket. Assembly description: [`urdf/gemini2.urdf`](urdf/gemini2.urdf).
 
-## 目录结构 / Directory Structure
+<a id="camera-files"></a>
+## Camera files · 相机目录
 
 ```text
 Camera/
-├── config/                    # 相机参数 / camera parameters
-├── mjcf/                      # 光学视角和装配 / views and assemblies
-├── licenses/                  # 许可 / licenses
-├── README.md
-├── images/                    # 装配截图 / assembly screenshots
-│   ├── wrist-camera-comparison.png
-│   ├── wrist-mounts.png
-│   ├── uvc32-mujoco.png
-│   ├── d405-mujoco.png
-│   ├── d435i-mujoco.png
-│   └── gemini2-mujoco.png
-├── urdf/
-│   ├── uvc32.urdf
-│   ├── d405.urdf
-│   ├── d435i.urdf
-│   └── gemini2.urdf
-├── textures/                  # 网页与 MuJoCo 共用 / shared optical and PCB artwork
+├── config/
+│   └── wrist_cameras.json     Optical poses, fields of view and switchable groups
+├── images/                    Assembly previews for the documentation
+├── licenses/                  Third-party license texts
 ├── meshes/
-│   ├── mounts/                # 安装支架 / mounting brackets
-│   ├── uvc32/                 # UVC 相机板和镜头内芯 / board and nominal lens core
-│   ├── details/               # 外观细节 / visual-only parts
-│   ├── textured/              # 带纹理坐标的 MuJoCo 网格 / MuJoCo meshes with UVs
-│   ├── realsense/             # D405 STL 和 D435 Collada / camera meshes
-│   ├── d435i/                 # MuJoCo 分块网格 / converted STL parts
-│   └── gemini2/               # Gemini 2 STL
-├── source/                    # 来源 CAD / Xacro / source CAD and Xacros
-└── source.json                # 来源版本和哈希 / source revisions and hashes
+│   ├── collision/             Camera and bracket collision hulls
+│   ├── d435i/                 D435i body split into 19 STL parts for MuJoCo
+│   ├── details/               Lenses, screws, windows and board components
+│   ├── gemini2/               Gemini 2 housing
+│   ├── mounts/                Three brackets, including one shared by D435i and Gemini 2
+│   ├── realsense/             D405 STL and D435 Collada body for the D435i URDF
+│   ├── textured/              OBJ meshes with UV coordinates for MuJoCo
+│   └── uvc32/                 UVC board and lens barrel
+├── mjcf/
+│   ├── assets.xml             Mesh, texture and material definitions
+│   ├── geoms.xml              Camera bodies, brackets and contact geometry
+│   ├── wrist_rgb.xml          Default D405 optical view for both arms
+│   └── extra_views.xml        Three additional fixed views for DM
+├── source/                    Original Xacro and CAD files for rebuilding
+├── textures/                  Optical coatings, front panels and PCB artwork
+├── urdf/                      One mounting assembly per camera
+├── .gitattributes             Preserve mesh and source bytes across platforms
+├── README.md                  Mounts, optical frames and rebuild instructions
+└── source.json                Source revisions and file digests
 ```
 
-## 使用方式 / Usage
+| Consumer / 使用方 | Files loaded / 使用内容 |
+| --- | --- |
+| DM · MuJoCo | [wrist_rgb.xml](mjcf/wrist_rgb.xml) and [extra_views.xml](mjcf/extra_views.xml) supply four fixed optical views. 只载入四个固定视角。 |
+| RS · MuJoCo | [assets.xml](mjcf/assets.xml), [geoms.xml](mjcf/geoms.xml), [cameras.xml](meshes/collision/cameras.xml) and [wrist_rgb.xml](mjcf/wrist_rgb.xml) define the assemblies and default view. The [switching configuration](config/wrist_cameras.json) selects one at runtime. 加载机身、支架、碰撞和默认视角，运行时按配置切换。 |
+| URDF and web / 网页 | The selected [assembly URDF](urdf/) references meshes and textures. 网页按所选相机读取网格与贴图。 |
+| Rebuilding / 重建 | [source/](source/) contains the original mounting CAD and Xacro files. 原始文件供开发工具重新生成模型使用。 |
+| Documentation / 说明 | [images/](images/) contains previews. [licenses/](licenses/) and [source.json](source.json) record licensing and provenance. 预览图、许可和来源记录不参与仿真。 |
+
+## Usage · 使用方式
 
 四个 URDF 都以空的 `gripper_end` link 为根，保留相机装配的腕部安装参考系。机械臂本体分别见 [RS URDF](../RS/urdf/reBot_Arm_RS.urdf) 和 [DM URDF](../DM/urdf/reBot_Arm_DM.urdf)。RS 可挂到现有的 `gripper_end` link；本仓库 DM 描述的末端 link 名为 `end_link`，接入时需建立对应的固定安装变换，将相机根参考系对齐到实际安装位置。
 
@@ -109,7 +115,7 @@ Mesh and texture paths are relative to the `urdf/` directory, so copy the entire
 
 Loading the generated URDFs requires no vendor description packages, Xacro or network access. Select one assembly at a time because the descriptions share some link names.
 
-## 安装参数 / Mounting Parameters
+## Mounting Parameters · 安装参数
 
 D405、D435i、Gemini 2 保留上游装配 Xacro 的值，UVC 参数由 CAD 安装接口生成。XYZ 单位为米，RPY 单位为弧度。支架坐标相对于相机装配的 `gripper_end` 根参考系，相机坐标相对于支架 link；D405、D435i 的相机位置指底部安装螺钉参考系，Gemini 2 的相机位置指 `camera_link`。
 
@@ -126,7 +132,7 @@ UVC 支架的 `camera_mount_link` 参考系位于夹持接口中心，相机坐�
 
 The UVC mount frame is at the clamp center. The camera pose refers to the center of the board's back face. Its nominal optical origin remains 9.9 mm forward of that face. All four variants retain a 62.82° simulation vertical field of view. The 120° product specification is diagonal. Calibrate the physical camera separately.
 
-## 来源与许可 / Sources and Licensing
+## Sources and Licensing · 来源与许可
 
 | 资源 / Assets | 来源及版本 / Source and Revision | 许可 / License |
 | --- | --- | --- |
@@ -144,7 +150,7 @@ The original three camera assemblies were imported from [`reBot_Arm_DigitalTwin_
 
 The four camera assemblies and previews follow [RS DigitalTwin at `1bec88d`](https://github.com/Yang-Ci/reBot_Arm_DigitalTwin_RS/commit/1bec88decc5bf7e28d5449b03805e5b4f39e6d5b).
 
-## 重新生成 URDF / Regenerate URDFs
+## Regenerate URDFs · 重新生成 URDF
 
 重新生成时需要 Python 的 `xacro` 和 `numpy` 模块。在 `reBot_Arm_description/` 目录执行：
 
@@ -167,7 +173,7 @@ python3 tools/build-uvc32-assets.py
 python3 tools/build-wrist-camera-urdfs.py
 ```
 
-## 同步 MuJoCo / Update MuJoCo
+## Update MuJoCo · 同步 MuJoCo
 
 更新相机 URDF 后，在 `reBot_Arm_description/` 目录执行下方命令。转换工具使用 NumPy、SciPy 和 pycollada。它独立生成[相机资源](mjcf/assets.xml)、[掌座上的几何体](mjcf/geoms.xml)、[碰撞网格](meshes/collision/cameras.xml)和[切换配置](config/wrist_cameras.json)，并导出 D435i 机身的分块 STL 和带纹理坐标的 OBJ。整臂通过 `include` 加载这些资源。
 

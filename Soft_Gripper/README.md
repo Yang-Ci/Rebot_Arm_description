@@ -1,13 +1,19 @@
-# B601 柔性夹爪 · Soft gripper
+# B601 soft gripper · 柔性夹爪
 
-[整臂模型](../README.md) · [English instructions](#using-the-soft-gripper) · [来源与校验值](source.json) · [CERN-OHL-W-2.0](LICENSE.txt)
+[Arm models](../README.md) · [简体中文](../README_zh.md) · [Mounting details](#using-the-soft-gripper) · [Source files](source.json) · [CERN-OHL-W-2.0](LICENSE.txt)
 
-| B601-RS | B601-DM |
-| --- | --- |
-| [![RS 柔性夹指与齿条装配](images/rs-soft-gripper.jpg)](images/rs-soft-gripper.jpg) | [![DM 柔性夹指与滑块装配](images/dm-soft-gripper.jpg)](images/dm-soft-gripper.jpg) |
-| [URDF](urdf/reBot_Arm_RS_soft_gripper.urdf) · [MuJoCo 整臂](mjcf/rs_arm_soft_gripper.xml) · [抓取场景](mjcf/rs_grasp_scene_soft_gripper.xml) | [URDF](urdf/reBot_Arm_DM_soft_gripper.urdf) · [MuJoCo 整臂](mjcf/dm_arm_soft_gripper.xml) · [抓取场景](mjcf/dm_grasp_scene_soft_gripper.xml) |
+| Standard gripper · 默认夹爪 | Soft gripper · 柔性夹爪 |
+|:--:|:--:|
+| [![Standard gripper · 默认夹爪](../RS/images/rs-standard-gripper.jpg)](../RS/images/rs-standard-gripper.jpg) | [![Soft gripper · 柔性夹爪](images/rs-soft-gripper.jpg)](images/rs-soft-gripper.jpg) |
 
-两图均从 URDF 渲染，单侧滑块位移 25 mm，省略腕部和相机。使用整臂时保留 `Soft_Gripper/`、`Camera/` 和对应型号的 `RS/` 或 `DM/` 目录，选择上表对应文件。标准夹爪仍使用原入口。
+The left image shows the standard fingers. The right image shows the soft fingers fitted to the same mechanism. Open the model for your arm below. Keep `Soft_Gripper/`, `Camera/` and the selected arm directory together.
+
+左图为默认夹爪，右图为同一机构换装柔性夹指后的效果。请按型号选择下表中的文件，保留 `Soft_Gripper/`、`Camera/` 和对应的机械臂目录。
+
+| Arm / 型号 | Assembly / 装配图 | URDF | MuJoCo | Grasp scene / 抓取场景 |
+| --- | --- | --- | --- | --- |
+| B601-DM | [Preview](images/dm-soft-gripper.jpg) | [URDF](urdf/reBot_Arm_DM_soft_gripper.urdf) | [Arm](mjcf/dm_arm_soft_gripper.xml) | [Scene](mjcf/dm_grasp_scene_soft_gripper.xml) |
+| B601-RS | [Preview](images/rs-soft-gripper.jpg) | [URDF](urdf/reBot_Arm_RS_soft_gripper.urdf) | [Arm](mjcf/rs_arm_soft_gripper.xml) | [Scene](mjcf/rs_grasp_scene_soft_gripper.xml) |
 
 ## 零件与安装
 
@@ -31,7 +37,7 @@ URDF 使用安装座和夹指的实际网格做表面碰撞。MuJoCo 每侧使�
 
 ## Using the soft gripper
 
-Keep `Soft_Gripper/`, `Camera/` and the chosen `RS/` or `DM/` directory together. Open one of the linked URDF or MuJoCo models above. Both views show 25 mm of slide travel per side, rendered from the URDFs without the wrist or camera. The original entry points still load the standard fingers.
+Both views show 25 mm of slide travel per side, rendered from the URDFs without the wrist or camera. The original entry points still load the standard fingers.
 
 Each jaw uses one mount and one finger. Use the original STEP files in millimetres for fabrication. The assembled STL files use metres and share the centre of the 15 × 10 mm carriage hole pattern as their origin. +X points towards the tip, +Y opens the jaw and Z runs across the mount. Each model supplies the two local placements. The DM model uses nominal symmetric interfaces because its original right carriage mesh has minor local deviations.
 

@@ -56,7 +56,7 @@
     },
     {
       "path": "Camera/README.md",
-      "sha256": "a64fb2a4c316d1e331937819683c1246c03b818f8b3a4ba7f77ac5fc081be4a3",
+      "sha256": "b0d3e56ee3b5969836774d8c5f4272ad8bbc409469d14957f168a3b07f0b3231",
       "provenance": "Camera/source.json"
     },
     {
@@ -948,11 +948,11 @@
     },
     {
       "path": "DM/README.md",
-      "sha256": "642089dc6f2786ad8157981c0ec6dcc94486024eb1fec546d8e7f14b9f722b93"
+      "sha256": "f65c50858d73cd2a327be42ad6d9b41369cfcd1523c4355b9f07597c03a937ff"
     },
     {
       "path": "DM/README_zh.md",
-      "sha256": "cb28b97b692079b35f1798a9816307041a9b4ea1fbf165b18e385a3e46fba0c0"
+      "sha256": "fbfc977f18ab7e72841435bdc8af54eec13aed89830d7446e4d9ca89d3715f11"
     },
     {
       "path": "DM/config/dm_step.json",
