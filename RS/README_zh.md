@@ -1,32 +1,29 @@
 # B601-RS 机械臂模型
 
-[简体中文](README_zh.md) · [English](README.md) · [URDF](urdf/ReBot_Arm_RS.urdf) · [MuJoCo 整臂](mjcf/rs_arm.xml) · [抓取场景](mjcf/rs_grasp_scene.xml) · [来源与许可](THIRD_PARTY_MODELS.md)
+[简体中文](README_zh.md) · [English](README.md) · [URDF](urdf/reBot_Arm_RS.urdf) · [MuJoCo 整臂](mjcf/rs_arm.xml) · [抓取场景](mjcf/rs_grasp_scene.xml) · [来源与许可](THIRD_PARTY_MODELS.md)
 
 ![B601-RS 按 STEP 装配树分色的整臂，包含黑色底板、银色装饰片和腕部相机](images/rs-step.png)
 
-复制整个 `RS/` 目录即可独立使用。URDF、MJCF 共用 42 个机械臂显示网格，相机装配包含 67 个 STL、10 个带纹理坐标的 OBJ 和 4 张 PNG 贴图。加载现成模型无需 ROS 或 CAD 工具。
+使用 MuJoCo 时将 `RS/` 和 `Camera/` 放在同一级。URDF、MJCF 共用 42 个机械臂显示网格，相机装配包含 67 个 STL、10 个带纹理坐标的 OBJ 和 4 张 PNG 贴图。加载现成模型无需 ROS 或 CAD 工具。
 
 | 要做什么 | 打开哪个文件 | 关键点 |
 | --- | --- | --- |
 | 在 MuJoCo 中看整臂 | [mjcf/rs_arm.xml](mjcf/rs_arm.xml) | 7 路驱动，默认使用 D405 |
 | 试夹取、接触与释放 | [mjcf/rs_grasp_scene.xml](mjcf/rs_grasp_scene.xml) | 引用同一份整臂，增加桌面、物块和俯视相机 |
-| 用于 RViz、MoveIt 或网页 | [urdf/ReBot_Arm_RS.urdf](urdf/ReBot_Arm_RS.urdf) | 40 个显示网格也用作表面碰撞。保留网格相对路径与大小写 |
-| 计算正解和动力学 | [tools/pinocchio_model.py](tools/pinocchio_model.py) | 六轴加两指，`nq = nv = 8` |
-| 切换腕部相机 | [tools/wrist_cameras.py](tools/wrist_cameras.py) | 联动切换外观、碰撞体和 `wrist_rgb` 光学位姿 |
-| 使用柔性夹爪 | [URDF](urdf/ReBot_Arm_RS_soft_gripper.urdf) · [MuJoCo](mjcf/rs_arm_soft_gripper.xml) · [抓取场景](mjcf/rs_grasp_scene_soft_gripper.xml) | 替换指端与接触面，保留滑块、齿条和小齿轮 |
-
-[柔性夹爪](../Soft_Gripper/README.md)的安装座、夹指和碰撞分片随 [meshes/soft_gripper/](meshes/soft_gripper/) 分发。以下质量和开度数据针对标准夹爪。柔性版以未受力的刚体形状表示，零位指尖间隙约 3.87 mm，继承的质量、惯量与 TCP 参考点尚未针对换装标定。
+| 用于 RViz、MoveIt 或网页 | [urdf/reBot_Arm_RS.urdf](urdf/reBot_Arm_RS.urdf) | 40 个显示网格也用作表面碰撞。保留网格相对路径与大小写 |
+| 计算正解和动力学 | [../tools/pinocchio_model.py](../tools/pinocchio_model.py) | 六轴加两指，`nq = nv = 8` |
+| 切换腕部相机 | [../tools/wrist_cameras.py](../tools/wrist_cameras.py) | 联动切换外观、碰撞体和 `wrist_rgb` 光学位姿 |
 
 ## 快速试用
 
-在本目录运行 `python3 -m pip install mujoco numpy`，然后用下面的示例检查 50 mm 总开口和小齿轮。直接加载 XML 时，MuJoCo 查看器也可以打开上表中的两个场景。
+在 `reBot_Arm_description/` 目录运行 `python3 -m pip install mujoco numpy`，然后用下面的示例检查 50 mm 总开口和小齿轮。直接加载 XML 时，MuJoCo 查看器也可以打开上表中的两个场景。
 
 ```python
 import mujoco as mj
 from tools.gripper import Pinion
 from tools.wrist_cameras import WristCameraAssemblies
 
-path = "mjcf/rs_grasp_scene.xml"
+path = "RS/mjcf/rs_grasp_scene.xml"
 model = mj.MjModel.from_xml_path(path)
 data = mj.MjData(model)
 WristCameraAssemblies(model, path).select("d435i")
@@ -38,17 +35,17 @@ mj.mj_forward(model, data)
 print(data.site("tcp").xpos, data.joint("pinion_joint").qpos[0])
 ```
 
-`select()` 支持 `d405`、`d435i`、`gemini2`、`uvc32`。[装配参数和图片](cameras/README.md)列出每款相机的安装参考系。UVC32 使用官方支架和按 ET-S231 建模的板卡，光学参数需用实机标定。
+`select()` 支持 `d405`、`d435i`、`gemini2`、`uvc32`。[装配参数和图片](../Camera/README.md)列出每款相机的安装参考系。UVC32 使用官方支架和按 ET-S231 建模的板卡，光学参数需用实机标定。
 
 ## 关节坐标与限位
 
-[官方 STEP](https://github.com/Seeed-Projects/reBot-DevArm/blob/12bd0fb5fc7aeb0eb3539bb0bf3e4b8de6fb0b4e/hardware/reBot_B601_RS/reBot_B601_RS_v1.0_20260625.step) 的底板孔组中心定义基座 XY 原点。J1 轴通过 `(0, 0, 75) mm`，沿 −Z 旋转。旧版轴心偏离电机中心约 1.045 mm。新版同步换算了 `link1` 质心、J2 原点和局部网格，保留实测质量与质心处惯量。J2 至 J6 使用校正后的装配尺寸和高精度旋转。J2、J3 的下限在两种格式中均为 0 rad。
+[官方 STEP](https://github.com/Seeed-Projects/reBot-DevArm/blob/a5dc7d8b2c822d90ede0bb0dd4796822a998216d/hardware/reBot_B601_RS/reBot_B601_RS_v1.0_20260625.step) 的底板孔组中心定义基座 XY 原点。J1 轴通过 `(0, 0, 75) mm`，沿 −Z 旋转。旧版轴心偏离电机中心约 1.045 mm。新版同步换算了 `link1` 质心、J2 原点和局部网格，保留实测质量与质心处惯量。J2 至 J6 使用校正后的装配尺寸和高精度旋转。J2、J3 的下限在两种格式中均为 0 rad。
 
-官方 v1.0 STEP 中，`link2` 在 STEP 负 Z 侧的金属板 `2-LINK-2_3` 装反，四个安装孔比螺钉轴线低 11 mm。[生成脚本](tools/rs_geometry.py) 在分色和碰撞分片前识别这个偏差，绕经过 J2、J3 孔心连线中点的 STEP Z 向轴旋转该板 180°。打印件和对侧板保持原位。已修正的 STEP 会跳过这一步。[回归测试](tests/test_joint_frames.py) 核对两侧孔位以及折边、打印件和碰撞体的高度。
+官方 v1.0 STEP 中，`link2` 在 STEP 负 Z 侧的金属板 `2-LINK-2_3` 装反，四个安装孔比螺钉轴线低 11 mm。[生成脚本](../tools/rs_geometry.py) 在分色和碰撞分片前识别这个偏差，绕经过 J2、J3 孔心连线中点的 STEP Z 向轴旋转该板 180°。打印件和对侧板保持原位。已修正的 STEP 会跳过这一步。[回归测试](../tests/test_rs_joint_frames.py) 核对两侧孔位以及折边、打印件和碰撞体的高度。
 
 - 六轴零位的 TCP 在基座坐标系中为 `(301.710, 0, 217.746134) mm`。旧版按基座坐标保存的抓取点和手眼标定建议复核，尤其是大角度转动 J1 的任务。
 - URDF 总质量为 6.5503 kg。单指 55.9 g，由 43.9 g 金属件和 12.0 g 打印件组成。MuJoCo 将原有的 1 g 数值代理质量均分给联动滑块和齿轮。
-- 支持 `mimic` 的显示端可直接跟随小齿轮。做动力学计算时，安装 Pinocchio 后调用 [`load_robot_model()`](tools/pinocchio_model.py)，保留 8 个独立坐标。零质量的 `pinion_joint` 没有独立控制通道。
+- 支持 `mimic` 的显示端可直接跟随小齿轮。做动力学计算时，安装 Pinocchio 后调用 [`load_robot_model()`](../tools/pinocchio_model.py)，保留 8 个独立坐标。零质量的 `pinion_joint` 没有独立控制通道。
 
 ## 夹爪和接触
 
@@ -62,22 +59,22 @@ print(data.site("tcp").xpos, data.joint("pinion_joint").qpos[0])
 | --- | ---: | --- |
 | 底座和六段连杆 | 379 | [arm.xml](meshes/collision/arm.xml) |
 | 掌座、两指和齿条 | 113 | [gripper.xml](meshes/collision/gripper.xml) |
-| 四套相机及支架 | 120 | [cameras.xml](meshes/collision/cameras.xml)，按型号启用 25 / 38 / 38 / 19 个 |
+| 四套相机及支架 | 120 | [cameras.xml](../Camera/meshes/collision/cameras.xml)，按型号启用 25 / 38 / 38 / 19 个 |
 
 [查看夹爪碰撞体](images/rs-gripper-contacts.png) · [查看腕部相机碰撞体](images/rs-wrist-contacts.png)
 
-D435i 和 Gemini 2 共用支架网格。[FCL 扫描工具](tools/check_rs_contacts.py)按部件对比较 MuJoCo 凸包接触与显示网格的三角面相交结果。
+D435i 和 Gemini 2 共用支架网格。[FCL 扫描工具](../tools/check_rs_contacts.py)按部件对比较 MuJoCo 凸包接触与显示网格的三角面相交结果。
 
 | 静态样本 | 部件对比次数 | 仅凸包接触 | 仅三角面相交 |
 | --- | ---: | ---: | ---: |
 | 用于调整和回归的 22,500 组姿态 | 1,327,500 | 0 | 0 |
 | J3 卡箍复核的 10,000 组姿态 | 590,000 | 11 | 0 |
 
-**J3 卡箍**　按 STEP 的 R1 圆角细分耳片根部后，原误报姿态下底板与卡箍的间隙约为 0.155 mm。将 J3 减小 0.001 rad，[回归测试](tests/test_arm_contacts.py)仍能检出真实接触。
+**J3 卡箍**　按 STEP 的 R1 圆角细分耳片根部后，原误报姿态下底板与卡箍的间隙约为 0.155 mm。将 J3 减小 0.001 rad，[回归测试](../tests/test_rs_arm_contacts.py)仍能检出真实接触。
 
 剩余 11 对差异分布在 10 个还有其他部件相交的姿态中。四款相机分别复核后，整臂自碰撞判断一致。静态三角面测试不覆盖完全包容、连续运动或实物公差。
 
-安装 `python-fcl`、`mujoco` 和 `numpy` 后，在 `RS/` 目录执行 `python3 tools/check_rs_contacts.py --tools --seed 1227016 --samples 10000` 可复核第二批样本。
+安装 `python-fcl`、`mujoco` 和 `numpy` 后，在 `reBot_Arm_description/` 目录执行 `python3 tools/check_rs_contacts.py --tools --seed 1227016 --samples 10000` 可复核第二批样本。
 
 ## 更新与校验
 
@@ -104,13 +101,13 @@ flowchart TD
 
 </details>
 
-`config/rs_model.json` 保存关节、惯量和配色，`config/rs_step.json` 保存装配实例、分片、齿距与 STEP 摘要。两个导出器直接读取共享参数。原始 [SolidWorks CSV](urdf/ReBot_Arm_RS.csv) 保留上游坐标，导入旧 URDF 时用于识别需要换算的字段。
+`config/rs_model.json` 保存关节、惯量和配色，`config/rs_step.json` 保存装配实例、分片、齿距与 STEP 摘要。两个导出器直接读取共享参数。原始 [SolidWorks CSV](urdf/reBot_Arm_RS.csv) 保留上游坐标，导入旧 URDF 时用于识别需要换算的字段。
 
-从 `RS/` 目录执行。第一条命令只使用 Python 标准库。
+从 `reBot_Arm_description/` 目录执行。第一条命令只使用 Python 标准库。
 
 ```bash
 python3 tools/build_rs_finishes.py --check
-python3 -m pip install mujoco==4.2.0 numpy scipy pytest
+python3 -m pip install mujoco numpy scipy pytest
 python3 -m pytest -q tests
 ```
 
@@ -118,10 +115,8 @@ python3 -m pytest -q tests
 
 ```bash
 python3 -m pip install cadquery-ocp-novtk==8.0.1.1.0 numpy scipy pycollada
-python3 tools/build_rs_finishes.py /path/to/reBot_B601_RS_v1.0_20260625.step --check
+python3 tools/build_rs_finishes.py ../hardware/reBot_B601_RS/reBot_B601_RS_v1.0_20260625.step --check
 python3 tools/build_wrist_cameras.py --check
 ```
 
-CAD 和相机重建会逐字节比较文件。系统和数值库不同，可能产生共面三角形对角线、面顺序或浮点末位差异。检查已分发文件的原始哈希时，在仓库根目录运行 `python3 tools/verify_models.py`。
-
-旧版的 `meshes/shared/` 和 `meshes/mujoco_collision/` 已由分色网格和碰撞 XML 取代。相机配置迁至 [config/wrist_cameras.json](config/wrist_cameras.json)。升级时整目录替换，外部代码按关节名称读写，不要继续假设旧版 `qpos` 长度。完整仓库还可运行[跨型号校验](../README.md#mujoco)。
+相机参数见 [Camera/config/wrist_cameras.json](../Camera/config/wrist_cameras.json)。抓取场景与 RS 数字孪生共用 70° 的俯视视场角、椭圆摩擦锥和三个抓取物的接触参数。升级时同时更新 `RS/` 和 `Camera/`，按关节名称访问状态。

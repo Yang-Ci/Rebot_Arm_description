@@ -9,10 +9,10 @@ import pytest
 from scipy.spatial.transform import Rotation
 
 ROOT = Path(__file__).resolve().parents[1]
-RS = "RS/mjcf/rs_grasp_scene_soft_gripper.xml"
-DM = "DM/mjcf/rebotarm_b601_soft_gripper.xml"
-wrist = runpy.run_path(str(ROOT / "RS/tools/wrist_cameras.py"))
-drive = runpy.run_path(str(ROOT / "RS/tests/test_step_gripper.py"))
+RS = "Soft_Gripper/mjcf/rs_grasp_scene_soft_gripper.xml"
+DM = "Soft_Gripper/mjcf/dm_grasp_scene_soft_gripper.xml"
+wrist = runpy.run_path(str(ROOT / "tools/wrist_cameras.py"))
+drive = runpy.run_path(str(ROOT / "tests/test_rs_step_gripper.py"))
 rviz = runpy.run_path(str(ROOT / "tools/rviz_urdf_compat.py"))
 STL = np.dtype([("n", "<f4", 3), ("vertices", "<f4", (3, 3)), ("attr", "<u2")])
 
@@ -28,11 +28,12 @@ def dm():
 
 
 def pose(model, data, travel):
-    if model.nu:
+    if mj.mj_name2id(model, mj.mjtObj.mjOBJ_JOINT, "joint7") >= 0:
         drive["set_pose"](model, data, travel)
         return data.body("gripper_end")
     data.joint("finger_left").qpos[0] = travel
     data.joint("finger_right").qpos[0] = -travel
+    data.joint("pinion_joint").qpos[0] = model.equality("rack_pinion").data[1] * travel
     mj.mj_forward(model, data)
     return data.body("end_link")
 
@@ -53,8 +54,8 @@ def canonical(node):
 @pytest.mark.parametrize("arm", ["RS", "DM"])
 def test_urdf_kinematics_and_rviz(arm):
     base = ROOT / arm / "urdf"
-    standard = ET.parse(base / f"ReBot_Arm_{arm}.urdf")
-    path = base / f"ReBot_Arm_{arm}_soft_gripper.urdf"
+    standard = ET.parse(base / f"reBot_Arm_{arm}.urdf")
+    path = ROOT / "Soft_Gripper/urdf" / f"reBot_Arm_{arm}_soft_gripper.urdf"
     soft = ET.parse(path)
     for tag in ("joint", "link/inertial"):
         assert list(map(canonical, standard.findall(tag))) == list(map(canonical, soft.findall(tag)))
@@ -64,7 +65,7 @@ def test_urdf_kinematics_and_rviz(arm):
         names = sorted(v.get("filename") for v in soft.findall(f".//{tag}/geometry/mesh"))
         assert names == sorted(v.get("filename") for v in compat.findall(f".//{tag}/geometry/mesh"))
         for part in ("mount", "finger"):
-            assert names.count(f"../meshes/soft_gripper/{part}.stl") == 2
+            assert names.count(f"../meshes/{part}.stl") == 2
         assert not any(name.endswith(("_finger_black.stl", "/left_finger.stl", "/right_finger.stl"))
                        or ("step_gripper_" in name and name.endswith(("_pla_black.stl", "_wordmark_black.stl")))
                        for name in names)
@@ -74,7 +75,7 @@ def test_urdf_kinematics_and_rviz(arm):
 def test_assembly_and_travel(rs, dm, arm, sign, gap_mm):
     model = rs if arm == "RS" else dm
     data = mj.MjData(model)
-    path = ROOT / arm / "urdf" / f"ReBot_Arm_{arm}_soft_gripper.urdf"
+    path = ROOT / "Soft_Gripper/urdf" / f"reBot_Arm_{arm}_soft_gripper.urdf"
     robot = ET.parse(path)
     for travel in (0, .025, .05, 0):
         palm = pose(model, data, travel)

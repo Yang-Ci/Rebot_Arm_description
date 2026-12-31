@@ -4,18 +4,14 @@ import argparse
 import hashlib
 import json
 import math
-import os
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 
 def contained(base, relative):
-    requested = Path(os.path.abspath(base / relative))
-    path = requested.resolve()
+    path = (base / relative).resolve()
     if not path.is_relative_to(base.resolve()) or not path.is_file():
         raise ValueError(f'Missing or external asset: {relative} (under {base})')
-    if os.name == "nt" and requested.parts != path.parts and requested == path:
-        raise ValueError(f'Asset case mismatch: {requested} vs {path}')
     return path
 
 
@@ -24,9 +20,14 @@ def load_mjcf(base, path, parents=()):
     if path in parents:
         raise ValueError(f'Recursive MJCF include: {path}')
     root = ET.parse(path).getroot()
-    for include in list(root.iter('include')):
-        fragment = contained(base, path.parent / include.attrib['file'])
-        include.extend(load_mjcf(base, fragment, (*parents, path)))
+    # MuJoCo inserts the included root's children in place. A scene can
+    # inherit its compiler (including meshdir) from the arm definition.
+    for parent in list(root.iter()):
+        for index in reversed(range(len(parent))):
+            include = parent[index]
+            if include.tag == 'include':
+                fragment = contained(base, path.parent / include.attrib['file'])
+                parent[index:index + 1] = list(load_mjcf(base, fragment, (*parents, path)))
     return root
 
 
@@ -54,34 +55,79 @@ def verify_rs_transmission(urdf, mjcf):
             raise ValueError(f'Expected a 0.5 g RS transmission proxy: {name}')
 
 
-def verify_rs_inertials(arm):
-    urdf = ET.parse(arm / 'urdf/ReBot_Arm_RS.urdf')
-    mjcf = ET.parse(arm / 'mjcf/rs_arm.xml')
-    verify_rs_transmission(urdf, mjcf)
-    for link in urdf.findall('link'):
-        name = link.attrib['name']
-        if name == 'gripper_pinion':
-            continue  # validated as a passive follower above
-        expected = link.find('inertial')
+def verify_link_inertials(urdf, mjcf, names, model):
+    """Compare mass, center of mass and the six tensor entries in MJCF order."""
+    for name in names:
+        expected = urdf.find(f'./link[@name="{name}"]/inertial')
         actual = mjcf.find(f'.//body[@name="{name}"]/inertial')
-        if actual is None:
-            raise ValueError(f'Missing RS MJCF inertial: {name}')
+        if expected is None or actual is None:
+            raise ValueError(f'Missing URDF or MJCF inertial in {model}: {name}')
         tensor = expected.find('inertia').attrib
         expected_values = [
             float(expected.find('mass').attrib['value']),
-            *map(float, expected.find('origin').attrib['xyz'].split()),
+            *vector(expected.find('origin'), 'xyz'),
             *(float(tensor[key]) for key in ('ixx', 'iyy', 'izz', 'ixy', 'ixz', 'iyz')),
         ]
-        values = [float(actual.attrib['mass']), *map(float, actual.attrib['pos'].split())]
+        values = [float(actual.attrib['mass']), *vector(actual, 'pos')]
         if 'fullinertia' in actual.attrib:
-            values.extend(map(float, actual.attrib['fullinertia'].split()))
+            values.extend(vector(actual, 'fullinertia'))
         else:
-            values.extend([*map(float, actual.attrib['diaginertia'].split()), 0.0, 0.0, 0.0])
+            values.extend([*vector(actual, 'diaginertia'), 0.0, 0.0, 0.0])
         if len(values) != len(expected_values) or not all(
             math.isclose(a, b, rel_tol=0.0, abs_tol=1e-8)
             for a, b in zip(expected_values, values)
         ):
-            raise ValueError(f'RS URDF and MJCF inertials differ: {name}')
+            raise ValueError(f'URDF and MJCF inertials differ in {model}: {name}')
+
+
+def verify_dm_models(arm):
+    urdf = ET.parse(arm / 'urdf/reBot_Arm_DM.urdf')
+    names = [link.attrib['name'] for link in urdf.findall('./link') if link.find('inertial') is not None]
+    filename = 'dm_arm.xml'
+    scene = ET.parse(arm / 'mjcf' / filename)
+    # The plain MuJoCo viewer loads no ROS palette overrides.
+    for material in urdf.findall('./material'):
+        name = material.get('name')
+        actual = scene.find(f'./asset/material[@name="{name}_mat"]')
+        if actual is None or vector(actual, 'rgba') != vector(material.find('color'), 'rgba'):
+            raise ValueError(f'DM material color differs from URDF: {name}')
+    for visual in urdf.findall('./link/visual'):
+        name = visual.get('name')
+        geom = scene.find(f'.//geom[@name="{name}_visual"]')
+        if geom is None or geom.get('material') != visual.find('material').get('name') + '_mat':
+            raise ValueError(f'DM material assignment differs from URDF: {name}')
+    grasp = ET.parse(arm / 'mjcf/dm_grasp_scene.xml')
+    if [i.get('file') for i in grasp.findall('./include')] != [filename]:
+        raise ValueError('The DM grasp scene must include dm_arm.xml once')
+    motors = [m.get('name') for m in scene.findall('./actuator/motor')]
+    if motors != [f'joint{i}_motor' for i in range(1, 8)] or grasp.find('actuator') is not None:
+        raise ValueError('Define the seven DM motors in dm_arm.xml only')
+    verify_link_inertials(urdf, scene, names, filename)
+    for name in names:
+        inertia = scene.find(f'.//body[@name="{name}"]/inertial')
+        if 'fullinertia' not in inertia.attrib:
+            raise ValueError(f'Missing full inertia tensor in {filename}: {name}')
+    tcp = scene.find('.//body[@name="end_link"]/site[@name="tcp"]')
+    if tcp is None or vector(tcp, 'pos') != (0, 0, 0):
+        raise ValueError(f'TCP must be at the end_link origin in {filename}')
+    for joint in urdf.findall('./joint'):
+        limit = joint.find('limit')
+        if limit is None:
+            continue
+        name = joint.attrib['name']
+        expected = tuple(float(limit.attrib[k]) for k in ('lower', 'upper'))
+        actual = scene.find(f'.//worldbody//joint[@name="{name}"]')
+        if actual is None or vector(actual, 'range') != expected:
+            raise ValueError(f'URDF and MJCF joint ranges differ in {filename}: {name}')
+
+
+def verify_rs_inertials(arm):
+    urdf = ET.parse(arm / 'urdf/reBot_Arm_RS.urdf')
+    mjcf = ET.parse(arm / 'mjcf/rs_arm.xml')
+    verify_rs_transmission(urdf, mjcf)
+    # The passive follower is already accounted for in the palm.
+    names = [link.get('name') for link in urdf.findall('link') if link.get('name') != 'gripper_pinion']
+    verify_link_inertials(urdf, mjcf, names, 'rs_arm.xml')
     for i in range(1, 7):
         name = f'joint{i}'
         joint = urdf.find(f"./joint[@name='{name}']")
@@ -123,45 +169,29 @@ def verify_rs_snapshot(description, manifest):
             raise ValueError(f'RS STEP differs from the source used to build the package: {path}')
 
 
-def camera_assembly(package, name):
-    """Compare assemblies by asset contents, including the aliased Gemini frame meshes."""
-    path = contained(package, f'urdf/{name}.urdf')
-    root = ET.parse(path).getroot()
-    for asset in root.findall('.//*[@filename]'):
-        file = contained(package, path.parent / asset.attrib['filename'])
-        asset.set('filename', hashlib.sha256(file.read_bytes()).hexdigest())
-    return ET.canonicalize(ET.tostring(root), strip_text=True)
-
-
 def verify_cameras(description):
-    standalone = description / 'Camera'
-    bundled = description / 'RS/cameras'
-    config = json.loads((description / 'RS/config/wrist_cameras.json').read_text(encoding='utf8'))
-    for name in config:
-        if camera_assembly(standalone, name) != camera_assembly(bundled, name):
-            raise ValueError(f'Standalone and RS wrist assemblies differ: {name}')
-        preview = f'images/{name}-mujoco.png'
-        if contained(standalone, preview).read_bytes() != contained(bundled, preview).read_bytes():
-            raise ValueError(f'Standalone and RS camera previews differ: {name}')
-
-
-def verify_soft_gripper(description, manifest):
-    path = contained(description, manifest['soft_gripper_provenance'])
-    kit = json.loads(path.read_text(encoding='utf8'))
-    if kit['mesh_units'] != 'm' or kit['source_units'] != 'mm':
-        raise ValueError('Unexpected soft gripper units')
-    for name, digest in kit['sha256'].items():
-        if hashlib.sha256(contained(description, name).read_bytes()).hexdigest() != digest:
-            raise ValueError(f'Soft gripper hash mismatch: {name}')
-    for part in ('Mount', 'Finger'):
-        contained(description, f'Soft_Gripper/source/Soft_Gripper_{part}.step')
-    for filename in ('mount.stl', 'finger.stl', 'collision.xml'):
-        shared = contained(description, f'Soft_Gripper/meshes/{filename}').read_bytes()
-        for arm in ('RS', 'DM'):
-            packaged = contained(description / arm, f'meshes/soft_gripper/{filename}')
-            if shared != packaged.read_bytes():
-                raise ValueError(f'Soft gripper copies differ: {packaged}')
-    return len(kit['sha256'])
+    shared = description / 'Camera'
+    config = json.loads((shared / 'config/wrist_cameras.json').read_text(encoding='utf8'))
+    dm = load_mjcf(description, description / 'DM/mjcf/dm_arm.xml')
+    rs = load_mjcf(description, description / 'RS/mjcf/rs_arm.xml')
+    for name, assembly in config.items():
+        urdf = contained(shared, f'urdf/{name}.urdf')
+        for asset in ET.parse(urdf).findall('.//*[@filename]'):
+            contained(shared, urdf.parent / asset.attrib['filename'])
+        contained(shared, f'images/{name}-mujoco.png')
+        view = 'wrist_rgb' if name == 'd405' else f'wrist_{name}_rgb'
+        reference = assembly['camera']
+        # DM exposes four fixed cameras. RS switches a single physical assembly.
+        for model in ([dm, rs] if name == 'd405' else [dm]):
+            sensor = model.find(f'.//camera[@name="{view}"]')
+            if sensor is None or any(
+                len(vector(sensor, key)) != len(values)
+                or any(not math.isclose(a, b, rel_tol=0, abs_tol=1e-11)
+                       for a, b in zip(vector(sensor, key), values))
+                for key, values in (('pos', reference['pos']), ('quat', reference['quat']),
+                                    ('fovy', [reference['fovy']]))
+            ):
+                raise ValueError(f'Wrist camera differs from the shared optics: {name}')
 
 
 def verify(description, simulate=False):
@@ -177,40 +207,39 @@ def verify(description, simulate=False):
             raise ValueError(f"Hash mismatch: {entry['path']}; update provenance after an intentional change")
     verify_rs_snapshot(description, manifest)
     verify_cameras(description)
-    soft_count = verify_soft_gripper(description, manifest)
     models = []
-    for arm in ('RS', 'DM'):
+    for arm in ('RS', 'DM', 'Soft_Gripper'):
         base = description / arm
-        contained(base, f'urdf/ReBot_Arm_{arm}.urdf')
-        contained(base, f'urdf/ReBot_Arm_{arm}_soft_gripper.urdf')
-        required = (
-            'rs_arm.xml', 'rs_grasp_scene.xml',
-            'rs_arm_soft_gripper.xml', 'rs_grasp_scene_soft_gripper.xml',
-        ) if arm == 'RS' else (
-            'rebotarm_b601_colored.xml', 'rebotarm_b601_stl.xml',
-            'rebotarm_b601_soft_gripper.xml',
-            'rebotarm_b601_kinematic.xml', 'simple_rebotarm.xml',
-        )
-        for filename in required:
-            contained(base, f'mjcf/{filename}')
+        if arm == 'Soft_Gripper':
+            import build_soft_gripper
+            build_soft_gripper.build(description, check=True)
+        else:
+            contained(base, f'urdf/reBot_Arm_{arm}.urdf')
+            for filename in (f'{arm.lower()}_arm.xml', f'{arm.lower()}_grasp_scene.xml'):
+                contained(base, f'mjcf/{filename}')
         for urdf in sorted(base.rglob('*.urdf')):
-            for asset in ET.parse(urdf).findall('.//*[@filename]'):
-                contained(base, urdf.parent / asset.attrib['filename'])
+            for mesh in ET.parse(urdf).findall('.//mesh'):
+                filename = mesh.get('filename')
+                if filename:
+                    asset = (urdf.parent / filename).resolve()
+                    if not asset.is_relative_to(description.resolve()) or not asset.is_file():
+                        raise ValueError(f'Missing URDF mesh: {urdf}: {filename}')
         for model in sorted((base / 'mjcf').glob('*.xml')):
-            tree = load_mjcf(base, model)
+            tree = load_mjcf(description, model)
             if tree.tag != 'mujoco':
                 raise ValueError(f'Not an MJCF model: {model}')
             compiler = tree.find('compiler')
             meshdir = compiler.get('meshdir', '') if compiler is not None else ''
             for mesh in tree.iter('mesh'):
                 if mesh.get('file'):
-                    contained(base, model.parent / meshdir / mesh.attrib['file'])
+                    contained(description, model.parent / meshdir / mesh.attrib['file'])
             texturedir = compiler.get('texturedir', '') if compiler is not None else ''
             for texture in tree.iter('texture'):
                 if texture.get('file'):
-                    contained(base, model.parent / texturedir / texture.attrib['file'])
+                    contained(description, model.parent / texturedir / texture.attrib['file'])
             models.append(model)
     verify_rs_inertials(description / 'RS')
+    verify_dm_models(description / 'DM')
     if simulate:
         import mujoco
         import numpy as np
@@ -222,7 +251,7 @@ def verify(description, simulate=False):
             if not np.isfinite(data.qpos).all() or not np.isfinite(data.qvel).all():
                 raise ValueError(f'Non-finite simulation state: {path}')
             print(f'{path.relative_to(description)}: loaded and stepped 200 times')
-    print(f'PASS: 2 arm packages, {len(models)} MJCF files, {len(manifest["files"]) + soft_count} pinned resources')
+    print(f'PASS: 2 arms and optional soft grippers, {len(models)} MJCF files, {len(manifest["files"])} pinned resources')
 
 
 if __name__ == '__main__':

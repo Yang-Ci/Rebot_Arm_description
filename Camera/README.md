@@ -1,8 +1,8 @@
 # B601-RS / B601-DM 通用腕部相机描述 / Shared Wrist Camera Assemblies
 
-本目录提供 B601-RS 与 B601-DM 通用的 32×32 UVC、RealSense D405、RealSense D435i 和 Orbbec Gemini 2 四套相机装配资源。两款机械臂共用相机本体、支架及网格，可复用同一套相机装配 URDF；接入各自机械臂时需对齐腕部安装参考系。资源包含安装位置、安装螺钉参考系及光学坐标系，与 `ReBot_Arm_DigitalTwin_RS` 中已验证的版本一致。
+本目录提供 B601-RS 与 B601-DM 通用的 32×32 UVC、RealSense D405、RealSense D435i 和 Orbbec Gemini 2 四套相机装配资源。两款机械臂共用相机本体、支架及网格，可复用同一套相机装配 URDF；接入各自机械臂时需对齐腕部安装参考系。资源包含安装位置、安装螺钉参考系及光学坐标系，与 `reBot_Arm_DigitalTwin_RS` 中已验证的版本一致。
 
-This directory provides 32×32 UVC, RealSense D405, RealSense D435i and Orbbec Gemini 2 camera assemblies shared by B601-RS and B601-DM. Both arms share the camera bodies, brackets and meshes and can reuse the same camera assembly URDFs after aligning their wrist mounting reference frames. The assets include mounting poses, screw reference frames and optical frames and match the tested version in `ReBot_Arm_DigitalTwin_RS`.
+This directory provides 32×32 UVC, RealSense D405, RealSense D435i and Orbbec Gemini 2 camera assemblies shared by B601-RS and B601-DM. Both arms share the camera bodies, brackets and meshes and can reuse the same camera assembly URDFs after aligning their wrist mounting reference frames. The assets include mounting poses, screw reference frames and optical frames and match the tested version in `reBot_Arm_DigitalTwin_RS`.
 
 ## 相机与支架 / Cameras and mounts
 
@@ -14,9 +14,9 @@ This directory provides 32×32 UVC, RealSense D405, RealSense D435i and Orbbec G
 
 The original mount poses and hole patterns are preserved. The DigitalTwin web viewer adds fine print layers to the black PLA. Four cross-recessed screws secure each wrist clamp. The D405 and D435i / Gemini 2 cradles have two rear socket heads each. The missing chamfer in each imported cradle is reconstructed from its open edges. The UVC board fastens at its four front corners.
 
-[camera_visuals.py](scripts/camera_visuals.py) 生成前窗、镜组、螺钉、沉孔补面和板载元件。新增网格只用于显示，不增加质量或碰撞体。网页与 MuJoCo 共用镜片、前窗和丝印贴图。支架与机身保留上游装配关系，D405 外壳背部与托架内部仍有局部重叠。请以实物复核加工和装配间隙。
+[camera_visuals.py](../tools/camera_visuals.py) 生成前窗、镜组、螺钉、沉孔补面和板载元件。新增网格只用于显示，不增加质量或碰撞体。网页与 MuJoCo 共用镜片、前窗和丝印贴图。支架与机身保留上游装配关系，D405 外壳背部与托架内部仍有局部重叠。请以实物复核加工和装配间隙。
 
-[camera_visuals.py](scripts/camera_visuals.py) builds the windows, optics, fasteners, chamfers and board components. These additions carry no mass or contact geometry. The browser and MuJoCo share textures for the lenses, front windows and silkscreen. The original assembly poses retain some internal overlap between the rear of the D405 housing and its cradle. Check physical clearances before fabrication.
+[camera_visuals.py](../tools/camera_visuals.py) builds the windows, optics, fasteners, chamfers and board components. These additions carry no mass or contact geometry. The browser and MuJoCo share textures for the lenses, front windows and silkscreen. The original assembly poses retain some internal overlap between the rear of the D405 housing and its cradle. Check physical clearances before fabrication.
 
 ## MuJoCo 装配预览 / MuJoCo Assembly Previews
 
@@ -28,7 +28,7 @@ These four MuJoCo simulation screenshots use B601-RS to illustrate the camera an
 
 ![32×32 UVC：MuJoCo 腕部相机装配截图 / MuJoCo wrist camera assembly](images/uvc32-mujoco.png)
 
-UVC 表示 USB 视频设备类别，32×32 mm 指去掉工艺边后的板卡尺寸。[Seeed 的 UVC 支架](https://www.seeedstudio.com/reBot-UVC-32x32-Wrist-camera-bracket-kit-p-7043.html) 兼容多款相机。本项目按 [B601 配件表](https://github.com/Seeed-Projects/reBot-DevArm/blob/12bd0fb5fc7aeb0eb3539bb0bf3e4b8de6fb0b4e/README_zh.md) 列出的 [ET-S231 120°](https://www.seeedstudio.com/ET-S231-120-USB-Camera-p-6683.html) 建模，切换标识仍为 `uvc32`。
+UVC 表示 USB 视频设备类别，32×32 mm 指去掉工艺边后的板卡尺寸。[Seeed 的 UVC 支架](https://www.seeedstudio.com/reBot-UVC-32x32-Wrist-camera-bracket-kit-p-7043.html) 兼容多款相机。本项目按 [B601 配件表](../README.md) 列出的 [ET-S231 120°](https://www.seeedstudio.com/ET-S231-120-USB-Camera-p-6683.html) 建模，切换标识仍为 `uvc32`。
 
 按 [ET-S231 尺寸图](https://media-cdn.seeedstudio.com/media/wysiwyg/111-photo/S231.hard.png)，板卡为 32×32×1.6 mm，孔中心距 28×28 mm，板上通孔直径 2.2 mm。官方 `UVC32_mount.step` 给出相同的孔距和直径 1.9 mm 的支架底孔。相机外观包括方形镜座、M12 镜筒、调焦环和背面四针接口。镜筒轮廓和元件布局根据照片近似还原，未装防尘盖和外接线缆。见 [UVC 装配 URDF](urdf/uvc32.urdf)。
 
@@ -62,6 +62,9 @@ Gemini 2 camera with the D435 / Gemini 2 bracket. Assembly description: [`urdf/g
 
 ```text
 Camera/
+├── config/                    # 相机参数 / camera parameters
+├── mjcf/                      # 光学视角和装配 / views and assemblies
+├── licenses/                  # 许可 / licenses
 ├── README.md
 ├── images/                    # 装配截图 / assembly screenshots
 │   ├── wrist-camera-comparison.png
@@ -80,19 +83,19 @@ Camera/
 │   ├── mounts/                # 安装支架 / mounting brackets
 │   ├── uvc32/                 # UVC 相机板和镜头内芯 / board and nominal lens core
 │   ├── details/               # 外观细节 / visual-only parts
+│   ├── textured/              # 带纹理坐标的 MuJoCo 网格 / MuJoCo meshes with UVs
 │   ├── realsense/             # D405 STL 和 D435 Collada / camera meshes
+│   ├── d435i/                 # MuJoCo 分块网格 / converted STL parts
 │   └── gemini2/               # Gemini 2 STL
 ├── source/                    # 来源 CAD / Xacro / source CAD and Xacros
-├── licenses/
-├── scripts/                   # 离线构建工具 / offline generators
 └── source.json                # 来源版本和哈希 / source revisions and hashes
 ```
 
 ## 使用方式 / Usage
 
-四个 URDF 都以空的 `gripper_end` link 为根，保留相机装配的腕部安装参考系。机械臂本体分别见 [RS URDF](../RS/urdf/ReBot_Arm_RS.urdf) 和 [DM URDF](../DM/urdf/ReBot_Arm_DM.urdf)。RS 可挂到现有的 `gripper_end` link；本仓库 DM 描述的末端 link 名为 `end_link`，接入时需建立对应的固定安装变换，将相机根参考系对齐到实际安装位置。
+四个 URDF 都以空的 `gripper_end` link 为根，保留相机装配的腕部安装参考系。机械臂本体分别见 [RS URDF](../RS/urdf/reBot_Arm_RS.urdf) 和 [DM URDF](../DM/urdf/reBot_Arm_DM.urdf)。RS 可挂到现有的 `gripper_end` link；本仓库 DM 描述的末端 link 名为 `end_link`，接入时需建立对应的固定安装变换，将相机根参考系对齐到实际安装位置。
 
-All four URDFs use an empty `gripper_end` link as the camera assembly root and wrist mounting reference. Arm descriptions are available in the [RS URDF](../RS/urdf/ReBot_Arm_RS.urdf) and [DM URDF](../DM/urdf/ReBot_Arm_DM.urdf). RS can attach the camera to its existing `gripper_end` link. The DM description in this repository uses `end_link`; integrate it with a fixed mounting transform that aligns the camera root reference frame with the physical mounting location.
+All four URDFs use an empty `gripper_end` link as the camera assembly root and wrist mounting reference. Arm descriptions are available in the [RS URDF](../RS/urdf/reBot_Arm_RS.urdf) and [DM URDF](../DM/urdf/reBot_Arm_DM.urdf). RS can attach the camera to its existing `gripper_end` link. The DM description in this repository uses `end_link`; integrate it with a fixed mounting transform that aligns the camera root reference frame with the physical mounting location.
 
 合并到 RS URDF 时，删除相机描述中作为占位的空 `gripper_end` link，再合入其余 link、joint 和 material，避免重复定义。合并到 DM URDF 时，可保留相机根参考 link，并用固定 joint 连接到 `end_link`，在该 joint 中设置安装参考系变换。合并到其他目录时，需要同步调整网格路径。
 
@@ -133,37 +136,47 @@ The UVC mount frame is at the clamp center. The camera pose refers to the center
 | RealSense Xacro 和相机网格 / RealSense Xacros and camera meshes | [`realsenseai/realsense-ros`](https://github.com/realsenseai/realsense-ros/tree/9215f26e8348ad5922a608b77882a9bfe05940f0/realsense2_description), `9215f26e8348ad5922a608b77882a9bfe05940f0` | Apache-2.0 |
 | Gemini 2 Xacro 和网格 / Gemini 2 Xacro and meshes | [`orbbec/OrbbecSDK_ROS2`](https://github.com/orbbec/OrbbecSDK_ROS2/tree/c153462518ad674650bafa4464fda72c27ab797a/orbbec_description), `c153462518ad674650bafa4464fda72c27ab797a` | Apache-2.0 |
 
-前三款相机资源从 [`ReBot_Arm_DigitalTwin_RS`](https://github.com/Yang-Ci/ReBot_Arm_DigitalTwin_RS/tree/8e153cb248e30ae2f82275f26ec3f94768852784/reBotArm_simulator-RS/public/models/wrist-cameras) 的提交 `8e153cb248e30ae2f82275f26ec3f94768852784` 同步。支架 STL 是 `rebot_visual_grasp` 提供的转换版本。许可文本位于 `licenses/`；`source.json` 记录原始路径、版本、字节数和 SHA-256。上游原始文件按 `assets` 中的哈希保留。UVC 支架网格、板卡、镜头内芯及装配 Xacro 是生成文件，其哈希单独记录于 `generated_assets`；生成脚本采用 Apache-2.0，支架派生几何沿用 CERN-OHL-W-2.0。
+前三款相机资源从 [`reBot_Arm_DigitalTwin_RS`](https://github.com/Yang-Ci/reBot_Arm_DigitalTwin_RS/tree/8e153cb248e30ae2f82275f26ec3f94768852784/reBotArm_simulator-RS/public/models/wrist-cameras) 的提交 `8e153cb248e30ae2f82275f26ec3f94768852784` 同步。支架 STL 是 `rebot_visual_grasp` 提供的转换版本。许可文本位于 `licenses/`；`source.json` 记录原始路径、版本、字节数和 SHA-256。上游原始文件按 `assets` 中的哈希保留。UVC 支架网格、板卡、镜头内芯及装配 Xacro 是生成文件，其哈希单独记录于 `generated_assets`；生成脚本采用 Apache-2.0，支架派生几何沿用 CERN-OHL-W-2.0。
 
-The original three camera assemblies were imported from [`ReBot_Arm_DigitalTwin_RS`](https://github.com/Yang-Ci/ReBot_Arm_DigitalTwin_RS/tree/8e153cb248e30ae2f82275f26ec3f94768852784/reBotArm_simulator-RS/public/models/wrist-cameras) at commit `8e153cb248e30ae2f82275f26ec3f94768852784`. The bracket STLs are the converted versions supplied by `rebot_visual_grasp`. License texts are in `licenses/`; `source.json` records original paths, revisions, byte sizes and SHA-256 hashes. Original upstream files retain the hashes recorded in `assets`. Generated UVC bracket/body meshes and assembly Xacro are recorded separately in `generated_assets`; the generator uses Apache-2.0 and the derived bracket geometry retains CERN-OHL-W-2.0.
+The original three camera assemblies were imported from [`reBot_Arm_DigitalTwin_RS`](https://github.com/Yang-Ci/reBot_Arm_DigitalTwin_RS/tree/8e153cb248e30ae2f82275f26ec3f94768852784/reBotArm_simulator-RS/public/models/wrist-cameras) at commit `8e153cb248e30ae2f82275f26ec3f94768852784`. The bracket STLs are the converted versions supplied by `rebot_visual_grasp`. License texts are in `licenses/`; `source.json` records original paths, revisions, byte sizes and SHA-256 hashes. Original upstream files retain the hashes recorded in `assets`. Generated UVC bracket/body meshes and assembly Xacro are recorded separately in `generated_assets`; the generator uses Apache-2.0 and the derived bracket geometry retains CERN-OHL-W-2.0.
 
-四款腕部相机和预览图同步自 [RS DigitalTwin 的相机目录](https://github.com/Yang-Ci/ReBot_Arm_DigitalTwin_RS/tree/1bec88decc5bf7e28d5449b03805e5b4f39e6d5b/Rebot_Arm_description/RS/cameras)。
+四款腕部相机和预览图同步自 [RS DigitalTwin 的相机目录](https://github.com/Yang-Ci/reBot_Arm_DigitalTwin_RS/commit/1bec88decc5bf7e28d5449b03805e5b4f39e6d5b)。
 
-The four camera assemblies and previews follow [RS DigitalTwin at `1bec88d`](https://github.com/Yang-Ci/ReBot_Arm_DigitalTwin_RS/tree/1bec88decc5bf7e28d5449b03805e5b4f39e6d5b/Rebot_Arm_description/RS/cameras).
+The four camera assemblies and previews follow [RS DigitalTwin at `1bec88d`](https://github.com/Yang-Ci/reBot_Arm_DigitalTwin_RS/commit/1bec88decc5bf7e28d5449b03805e5b4f39e6d5b).
 
 ## 重新生成 URDF / Regenerate URDFs
 
-重新生成时需要 Python 的 `xacro` 和 `numpy` 模块。在仓库根目录执行：
+重新生成时需要 Python 的 `xacro` 和 `numpy` 模块。在 `reBot_Arm_description/` 目录执行：
 
-Regeneration requires the Python modules `xacro` and `numpy`. Run from the repository root:
+Regeneration requires the Python modules `xacro` and `numpy`. Run from `reBot_Arm_description/`:
 
 ```bash
-python3 Camera/scripts/build-wrist-camera-urdfs.py
+python3 tools/build-wrist-camera-urdfs.py
 ```
 
 脚本只使用本目录附带的源文件，将上游机械臂 include 替换为空的安装参考 link，展开相机宏，并把网格 package URI 转换为相对路径。
 
 The script uses only the bundled source files. It replaces the upstream arm include with an empty mounting reference link, expands camera macros and converts mesh package URIs to relative paths.
 
-重新生成 UVC 网格和装配源文件时，需额外安装开发依赖 `cadquery==2.5.2`、`numpy`、`scipy`，然后在仓库根目录执行以下两步。运行仿真或加载 URDF 不需要 CAD 开发依赖。
+重新生成 UVC 网格和装配源文件时，需额外安装开发依赖 `cadquery==2.5.2`、`numpy`、`scipy`，然后在 `reBot_Arm_description/` 目录执行以下两步。运行仿真或加载 URDF 不需要 CAD 开发依赖。
 
-To regenerate the UVC meshes and assembly source, install the developer dependencies `cadquery==2.5.2`, `numpy` and `scipy`, then run both commands from the repository root. Running the simulation or loading URDFs does not require CAD dependencies.
+To regenerate the UVC meshes and assembly source, install the developer dependencies `cadquery==2.5.2`, `numpy` and `scipy`, then run both commands from `reBot_Arm_description/`. Running the simulation or loading URDFs does not require CAD dependencies.
 
 ```bash
-python3 Camera/scripts/build-uvc32-assets.py
-python3 Camera/scripts/build-wrist-camera-urdfs.py
+python3 tools/build-uvc32-assets.py
+python3 tools/build-wrist-camera-urdfs.py
 ```
 
-MuJoCo 使用 [RS 相机资源和生成工具](../RS/cameras/README.md)。独立 URDF 的相对路径均位于本目录内。
+## 同步 MuJoCo / Update MuJoCo
 
-For MuJoCo, see the [RS camera assets and build tools](../RS/cameras/README.md). All paths in the standalone URDFs resolve inside this directory.
+更新相机 URDF 后，在 `reBot_Arm_description/` 目录执行下方命令。转换工具使用 NumPy、SciPy 和 pycollada。它独立生成[相机资源](mjcf/assets.xml)、[掌座上的几何体](mjcf/geoms.xml)、[碰撞网格](meshes/collision/cameras.xml)和[切换配置](config/wrist_cameras.json)，并导出 D435i 机身的分块 STL 和带纹理坐标的 OBJ。整臂通过 `include` 加载这些资源。
+
+After updating the camera URDFs, run the following commands from `reBot_Arm_description/` with NumPy, SciPy and pycollada installed. The converter generates the wrist includes, D435i meshes, textured OBJ files, collision hulls and switch configuration. It leaves the arm XML unchanged.
+
+```bash
+python3 tools/build_wrist_cameras.py
+python3 tools/build_wrist_cameras.py --check
+```
+
+The browser [ColladaLoader](https://github.com/Yang-Ci/reBot_Arm_DigitalTwin_RS/blob/1bec88decc5bf7e28d5449b03805e5b4f39e6d5b/reBotArm_simulator-RS/public/lib/ColladaLoader.js) is from Three.js r128,
+MIT; its license is included in `licenses/Three-MIT.txt`.

@@ -72,22 +72,28 @@
       "file": "source/rebot_visual_grasp/description/urdf/rebotarm_rs_with_d405.urdf.xacro",
       "package": "rebot_visual_grasp",
       "upstream_path": "description/urdf/rebotarm_rs_with_d405.urdf.xacro",
-      "bytes": 1946,
-      "sha256": "1962e3330a77dfb09c2bd359c70c740b10652d6e7f1448e0b5e278de936278db"
+      "bytes": 1938,
+      "sha256": "f111a64051502d2b710575e6e917edefc53019804af0e651c19bb0d85b83fdb1",
+      "upstream_sha256": "1962e3330a77dfb09c2bd359c70c740b10652d6e7f1448e0b5e278de936278db",
+      "transformation": "Use the rebotarm_description package and the current RS URDF name."
     },
     {
       "file": "source/rebot_visual_grasp/description/urdf/rebotarm_rs_with_d435i.urdf.xacro",
       "package": "rebot_visual_grasp",
       "upstream_path": "description/urdf/rebotarm_rs_with_d435i.urdf.xacro",
-      "bytes": 1983,
-      "sha256": "7a66b1bb053c8184991e2fd45d8b1885176bd34430d1b4453ce590736c7a5191"
+      "bytes": 1975,
+      "sha256": "28c3121c1d801840274f187baacc548979734f3db78470b7ad86b739fcfc837b",
+      "upstream_sha256": "7a66b1bb053c8184991e2fd45d8b1885176bd34430d1b4453ce590736c7a5191",
+      "transformation": "Use the rebotarm_description package and the current RS URDF name."
     },
     {
       "file": "source/rebot_visual_grasp/description/urdf/rebotarm_rs_with_gemini2.urdf.xacro",
       "package": "rebot_visual_grasp",
       "upstream_path": "description/urdf/rebotarm_rs_with_gemini2.urdf.xacro",
-      "bytes": 1875,
-      "sha256": "12f19eace2df050c1401f01d988038c27d47f039aeda86cf8410567963104529"
+      "bytes": 1867,
+      "sha256": "ab1e4feb761fd2db7e89d85c336829764a5ce109212f72aa8f623e85d8fd7a66",
+      "upstream_sha256": "12f19eace2df050c1401f01d988038c27d47f039aeda86cf8410567963104529",
+      "transformation": "Use the rebotarm_description package and the current RS URDF name."
     },
     {
       "file": "meshes/gemini2/base_link.STL",
@@ -111,7 +117,7 @@
       "sha256": "32b60b7c2c6c64e624f8510b0c48763ac858c6610211e66b53dd20d3a6ba6f83"
     },
     {
-      "file": "meshes/gemini2/camera_color_optical_frame.STL",
+      "file": "meshes/gemini2/camera_color_frame.STL",
       "package": "orbbec_description",
       "upstream_path": "orbbec_description/meshes/gemini2/camera_color_optical_frame.STL",
       "bytes": 383784,
@@ -139,14 +145,14 @@
       "sha256": "342c0b4881c8b2886c37260ddb730f75c5259f311ef1fc60ec9b1728948ecd03"
     },
     {
-      "file": "meshes/gemini2/camera_infra2_frame.STL",
+      "file": "meshes/gemini2/camera_depth_frame.STL",
       "package": "orbbec_description",
       "upstream_path": "orbbec_description/meshes/gemini2/camera_infra2_frame.STL",
       "bytes": 357884,
       "sha256": "26319407e13d7ef04d26238dcb0f679c8c7b8507e5a11fdc20b25b31dc15e0df"
     },
     {
-      "file": "meshes/gemini2/camera_infra2_optical_frame.STL",
+      "file": "meshes/gemini2/camera_infra1_optical_frame.STL",
       "package": "orbbec_description",
       "upstream_path": "orbbec_description/meshes/gemini2/camera_infra2_optical_frame.STL",
       "bytes": 357884,
@@ -274,11 +280,5 @@
       "bytes": 2316,
       "sha256": "4582d7ecbc50fb1e26f4c67a5c42d77c4a80f08b950d403ba8c283df105dea39"
     }
-  ],
-  "imported_from": {
-    "repository": "https://github.com/Yang-Ci/ReBot_Arm_DigitalTwin_RS",
-    "commit": "1bec88decc5bf7e28d5449b03805e5b4f39e6d5b",
-    "path": "Rebot_Arm_description/RS/cameras",
-    "date": "2026-12-28"
-  }
+  ]
 }

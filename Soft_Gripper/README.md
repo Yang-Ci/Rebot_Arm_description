@@ -5,9 +5,9 @@
 | B601-RS | B601-DM |
 | --- | --- |
 | [![RS 柔性夹指与齿条装配](images/rs-soft-gripper.jpg)](images/rs-soft-gripper.jpg) | [![DM 柔性夹指与滑块装配](images/dm-soft-gripper.jpg)](images/dm-soft-gripper.jpg) |
-| [URDF](../RS/urdf/ReBot_Arm_RS_soft_gripper.urdf) · [MuJoCo 整臂](../RS/mjcf/rs_arm_soft_gripper.xml) · [抓取场景](../RS/mjcf/rs_grasp_scene_soft_gripper.xml) | [URDF](../DM/urdf/ReBot_Arm_DM_soft_gripper.urdf) · [MuJoCo 整臂与场景](../DM/mjcf/rebotarm_b601_soft_gripper.xml) |
+| [URDF](urdf/reBot_Arm_RS_soft_gripper.urdf) · [MuJoCo 整臂](mjcf/rs_arm_soft_gripper.xml) · [抓取场景](mjcf/rs_grasp_scene_soft_gripper.xml) | [URDF](urdf/reBot_Arm_DM_soft_gripper.urdf) · [MuJoCo 整臂](mjcf/dm_arm_soft_gripper.xml) · [抓取场景](mjcf/dm_grasp_scene_soft_gripper.xml) |
 
-两图均从 URDF 渲染，单侧滑块位移 25 mm，省略腕部和相机。使用整臂时只需复制完整的 `RS/` 或 `DM/`，选择上表对应文件。标准夹爪仍使用原入口。
+两图均从 URDF 渲染，单侧滑块位移 25 mm，省略腕部和相机。使用整臂时保留 `Soft_Gripper/`、`Camera/` 和对应型号的 `RS/` 或 `DM/` 目录，选择上表对应文件。标准夹爪仍使用原入口。
 
 ## 零件与安装
 
@@ -24,18 +24,18 @@
 
 | 位移 `0 ≤ q ≤ 0.05 m` | URDF | MuJoCo 直接设置位姿 |
 | --- | --- | --- |
-| RS | `gripper_joint1 = gripper_joint2 = q`，齿轮跟随左指 | `joint7 = joint_left = joint_right = q`，同步 [Pinion](../RS/tools/gripper.py) |
+| RS | `gripper_joint1 = gripper_joint2 = q`，齿轮跟随左指 | `joint7 = joint_left = joint_right = q`，同步 [Pinion](../tools/gripper.py) |
 | DM | `finger_left = q`，`finger_right` 通过 `mimic` 取 `-q` | `finger_left = q`，`finger_right = -q`，两侧需分别设置 |
 
 URDF 使用安装座和夹指的实际网格做表面碰撞。MuJoCo 每侧使用 [3 个安装座凸包和 5 个夹指凸包](meshes/collision.xml)，分开处理平面、过渡段和凸起的指尖。该近似会填平内部槽孔，按刚体处理接触，不模拟材料形变。质量、质心、惯量、接触参数和 TCP 参考点沿用各自的标准模型。换装后的动力学、夹持力、工具中心和实物间隙尚未标定。
 
 ## Using the soft gripper
 
-Copy the complete `RS/` or `DM/` directory. Open one of the linked URDF or MuJoCo models above. Both views show 25 mm of slide travel per side, rendered from the URDFs without the wrist or camera. The original entry points still load the standard fingers.
+Keep `Soft_Gripper/`, `Camera/` and the chosen `RS/` or `DM/` directory together. Open one of the linked URDF or MuJoCo models above. Both views show 25 mm of slide travel per side, rendered from the URDFs without the wrist or camera. The original entry points still load the standard fingers.
 
 Each jaw uses one mount and one finger. Use the original STEP files in millimetres for fabrication. The assembled STL files use metres and share the centre of the 15 × 10 mm carriage hole pattern as their origin. +X points towards the tip, +Y opens the jaw and Z runs across the mount. Each model supplies the two local placements. The DM model uses nominal symmetric interfaces because its original right carriage mesh has minor local deviations.
 
-Use the joint table above for direct positioning. The DM URDF mimics the left finger with the opposite sign. The DM MJCF requires both slides to be set explicitly. In the RS model, the rack drives the pinion during simulation. Synchronize the gear when writing positions directly.
+Use the joint table above for direct positioning. The DM URDF mimics the left finger with the opposite sign. When writing DM joint positions directly, update both slides and the pinion. In the RS model, the rack drives the pinion during simulation. Synchronize the gear when writing positions directly.
 
 The unloaded tip gap at zero travel is about 3.87 mm on RS and 3.77 mm on DM. Add twice the per-side travel to get the nominal gap. Each ribbed surface sits 2.3 mm behind the tip. URDF collision follows the STL surfaces. MuJoCo uses three mount and five finger hulls per jaw, filling the slots and treating the fingers as rigid bodies. The models retain the standard inertials, contact parameters and TCP reference. Load-dependent deformation, gripping force, physical clearances and the new tool centre have not been measured.
 

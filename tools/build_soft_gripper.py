@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 KIT = Path("Soft_Gripper")
 UPSTREAM = "12bd0fb5fc7aeb0eb3539bb0bf3e4b8de6fb0b4e"
 COLORS = {"mount": "0.13 0.155 0.165 1", "finger": "0.22 0.26 0.265 1"}
-MODELS = {"RS": "rs_arm", "DM": "rebotarm_b601_colored"}
-SOFT_MJCF = {"RS": "rs_arm_soft_gripper", "DM": "rebotarm_b601_soft_gripper"}
+MODELS = {"RS": "rs_arm", "DM": "dm_arm"}
+SOFT_MJCF = {"RS": "rs_arm_soft_gripper", "DM": "dm_arm_soft_gripper"}
 # Position of the 15 x 10 mm hole centre in each moving link (m), URDF RPY
 # (radians), MJCF quaternion (wxyz). RS left opens along palm -Y, DM left +Y.
 HALF_PI = "1.5707963267948966"
@@ -83,9 +83,13 @@ def urdf(path, arm):
                 item = ET.SubElement(link, tag, name=name + "_" + tag)
                 ET.SubElement(item, "origin", xyz=xyz, rpy=rpy)
                 geometry = ET.SubElement(item, "geometry")
-                ET.SubElement(geometry, "mesh", filename=f"../meshes/soft_gripper/{part}.stl")
+                ET.SubElement(geometry, "mesh", filename=f"../meshes/{part}.stl")
                 if tag == "visual":
                     ET.SubElement(item, "material", name=f"soft_{part}")
+    for mesh in robot.iter("mesh"):
+        filename = mesh.get("filename")
+        if filename not in {f"../meshes/{name}.stl" for name in COLORS}:
+            mesh.set("filename", filename.replace("../meshes/", f"../../{arm}/meshes/"))
     return xml_bytes(robot)
 
 
@@ -93,12 +97,17 @@ def mjcf(path, arm, hulls):
     model = ET.parse(path).getroot()
     model.set("model", SOFT_MJCF[arm])
     asset = model.find("asset")
-    prefix = "meshes/" if arm == "RS" else ""
+    # The compiler resolves assets relative to the model. Keep Camera as a sibling.
+    for item in model.iter("include"):
+        item.set("file", item.get("file").replace("../meshes/", f"../../{arm}/meshes/"))
+    for mesh in asset.findall("mesh"):
+        if mesh.get("file"):
+            mesh.set("file", f"../{arm}/" + mesh.get("file"))
     for part, rgba in COLORS.items():
-        ET.SubElement(asset, "mesh", name=f"soft_{part}", file=f"{prefix}soft_gripper/{part}.stl")
+        ET.SubElement(asset, "mesh", name=f"soft_{part}", file=f"meshes/{part}.stl")
         ET.SubElement(asset, "material", name=f"soft_{part}_mat", rgba=rgba,
                       specular="0.16", shininess="0.1")
-    ET.SubElement(asset, "include", file="../meshes/soft_gripper/collision.xml")
+    ET.SubElement(asset, "include", file="../meshes/collision.xml")
     for side, (pos, _, quat) in FRAMES[arm].items():
         body = model.find(f".//body[@name='{link_name(arm, side)}']")
         old = standard_visuals(arm, side)
@@ -115,9 +124,10 @@ def mjcf(path, arm, hulls):
                       for piece in ("lip", "back", "lower", "upper", "pad")] + ["heel"]
             remove_named(body, "geom", {f"gripper_{side}_{piece}_collision" for piece in pieces})
         else:
-            rigid = {f"finger_{side}_{piece}_collision" for piece in ("front", "mid", "rear")}
-            remove_named(asset, "mesh", {name + "_mesh" for name in rigid | old}
-                         | {f"finger_{side}_body_collision_mesh"})
+            rigid = {f"finger_{side}_{piece}_collision" for piece in ("front", "mid", "transition", "rear")}
+            # Mid and transition hulls belong to the shared gripper asset include.
+            meshes = {f"finger_{side}_{end}_collision_mesh" for end in ("front", "rear", "body")}
+            remove_named(asset, "mesh", meshes | {name + "_mesh" for name in old})
             remove_named(body, "geom", rigid | {f"finger_{side}_body_visual"})
         for part in COLORS:
             ET.SubElement(body, "geom", name=f"soft_{side}_{part}_visual",
@@ -143,18 +153,16 @@ def outputs(root, cad=False):
         raise ValueError("Missing or duplicate soft gripper hulls")
     files = {KIT / "meshes" / name: buf for name, buf in meshes.items()}
     for arm in FRAMES:
-        # Each arm remains usable on its own. Git shares identical blobs.
-        for name, buf in meshes.items():
-            files[Path(arm) / "meshes/soft_gripper" / name] = buf
-        robot = Path(arm) / "urdf" / f"ReBot_Arm_{arm}.urdf"
-        files[robot.with_name(robot.stem + "_soft_gripper.urdf")] = urdf(root / robot, arm)
+        robot = Path(arm) / "urdf" / f"reBot_Arm_{arm}.urdf"
+        files[KIT / "urdf" / (robot.stem + "_soft_gripper.urdf")] = urdf(root / robot, arm)
         base = Path(arm) / "mjcf" / (MODELS[arm] + ".xml")
-        files[base.with_name(SOFT_MJCF[arm] + ".xml")] = mjcf(root / base, arm, hulls)
+        files[KIT / "mjcf" / (SOFT_MJCF[arm] + ".xml")] = mjcf(root / base, arm, hulls)
 
-    scene = ET.parse(root / "RS/mjcf/rs_grasp_scene.xml").getroot()
-    scene.set("model", "rs_grasp_scene_soft_gripper")
-    scene.find("include[@file='rs_arm.xml']").set("file", SOFT_MJCF["RS"] + ".xml")
-    files[Path("RS/mjcf/rs_grasp_scene_soft_gripper.xml")] = xml_bytes(scene)
+        scene_name = arm.lower() + "_grasp_scene"
+        scene = ET.parse(root / arm / "mjcf" / (scene_name + ".xml")).getroot()
+        scene.set("model", scene_name + "_soft_gripper")
+        scene.find(f"include[@file='{MODELS[arm]}.xml']").set("file", SOFT_MJCF[arm] + ".xml")
+        files[KIT / "mjcf" / (scene_name + "_soft_gripper.xml")] = xml_bytes(scene)
     source = {
         "repository": "https://github.com/Seeed-Projects/reBot-DevArm",
         "commit": UPSTREAM,

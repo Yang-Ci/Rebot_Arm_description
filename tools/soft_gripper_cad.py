@@ -1,17 +1,13 @@
 """Tessellate the B601 soft fingers. Only the optional --cad build imports OCP."""
-from pathlib import Path
-import sys
-
 import numpy as np
 from OCP.BRepCheck import BRepCheck_Analyzer
 from OCP.GeomAbs import GeomAbs_Cylinder
 from OCP.STEPControl import STEPControl_Reader
 
 # Reuse the STEP, STL and convex-hull utilities shipped with the standard arm.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "RS/tools"))
 from mesh_pack import binary_stl, include_xml, mesh_xml
-from rs_contacts import hull, slab
-from rs_step import (BRepAdaptor_Surface, BRepMesh_IncrementalMesh, IFSelect_RetDone,
+from contact_geometry import hull, slab
+from step_reader import (BRepAdaptor_Surface, BRepMesh_IncrementalMesh, IFSelect_RetDone,
                      TopAbs_FACE, TopAbs_SOLID, TopoDS, children, triangulate)
 
 

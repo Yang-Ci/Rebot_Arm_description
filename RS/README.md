@@ -1,32 +1,29 @@
 # B601-RS arm model
 
-[简体中文](README_zh.md) · [English](README.md) · [URDF](urdf/ReBot_Arm_RS.urdf) · [MuJoCo arm](mjcf/rs_arm.xml) · [Grasp scene](mjcf/rs_grasp_scene.xml) · [Sources and licenses](THIRD_PARTY_MODELS.md)
+[简体中文](README_zh.md) · [English](README.md) · [URDF](urdf/reBot_Arm_RS.urdf) · [MuJoCo arm](mjcf/rs_arm.xml) · [Grasp scene](mjcf/rs_grasp_scene.xml) · [Sources and licenses](THIRD_PARTY_MODELS.md)
 
 ![B601-RS with STEP assembly finishes, black base plate, silver trim and wrist camera](images/rs-step.png)
 
-Copy the complete `RS/` directory to use the model on its own. URDF and MJCF share 42 arm meshes. The camera assemblies include 67 STL meshes, 10 textured OBJ meshes and four PNG textures. The ready-to-load models work without ROS or CAD tools.
+Keep `RS/` and `Camera/` side by side for MuJoCo. URDF and MJCF share 42 arm meshes. The camera assemblies include 67 STL meshes, 10 textured OBJ meshes and four PNG textures. The ready-to-load models work without ROS or CAD tools.
 
 | Task | Entry point | What to expect |
 | --- | --- | --- |
 | Inspect the arm in MuJoCo | [mjcf/rs_arm.xml](mjcf/rs_arm.xml) | Seven actuators and a D405 wrist camera by default |
 | Test contact, grasp and release | [mjcf/rs_grasp_scene.xml](mjcf/rs_grasp_scene.xml) | The same arm with a table, objects and an overhead camera |
-| Load RViz, MoveIt or a web viewer | [urdf/ReBot_Arm_RS.urdf](urdf/ReBot_Arm_RS.urdf) | 40 visual meshes also provide collision surfaces. Preserve paths and filename case |
-| Compute kinematics and dynamics | [tools/pinocchio_model.py](tools/pinocchio_model.py) | Six arm axes and two slides, `nq = nv = 8` |
-| Switch the wrist camera | [tools/wrist_cameras.py](tools/wrist_cameras.py) | Switches visuals, contact geometry and the `wrist_rgb` optical pose together |
-| Use the soft gripper | [URDF](urdf/ReBot_Arm_RS_soft_gripper.urdf) · [MuJoCo](mjcf/rs_arm_soft_gripper.xml) · [Grasp scene](mjcf/rs_grasp_scene_soft_gripper.xml) | Replace tips and contacts while retaining the slides, racks and pinion |
-
-The [soft kit](../Soft_Gripper/README.md#using-the-soft-gripper) is bundled in [meshes/soft_gripper/](meshes/soft_gripper/). The mass and travel examples below describe the standard gripper. The soft model uses rigid, unloaded geometry with a 3.87 mm tip gap at zero travel. Its inherited inertials and TCP reference are uncalibrated for this kit.
+| Load RViz, MoveIt or a web viewer | [urdf/reBot_Arm_RS.urdf](urdf/reBot_Arm_RS.urdf) | 40 visual meshes also provide collision surfaces. Preserve paths and filename case |
+| Compute kinematics and dynamics | [../tools/pinocchio_model.py](../tools/pinocchio_model.py) | Six arm axes and two slides, `nq = nv = 8` |
+| Switch the wrist camera | [../tools/wrist_cameras.py](../tools/wrist_cameras.py) | Switches visuals, contact geometry and the `wrist_rgb` optical pose together |
 
 ## Quick start
 
-Run `python3 -m pip install mujoco numpy` from this directory. The example sets a 50 mm total opening and updates the pinion. You can also open either XML model directly in the MuJoCo viewer.
+Run `python3 -m pip install mujoco numpy` from `reBot_Arm_description/`. The example sets a 50 mm total opening and updates the pinion. You can also open either XML model directly in the MuJoCo viewer.
 
 ```python
 import mujoco as mj
 from tools.gripper import Pinion
 from tools.wrist_cameras import WristCameraAssemblies
 
-path = "mjcf/rs_grasp_scene.xml"
+path = "RS/mjcf/rs_grasp_scene.xml"
 model = mj.MjModel.from_xml_path(path)
 data = mj.MjData(model)
 WristCameraAssemblies(model, path).select("d435i")
@@ -38,13 +35,13 @@ mj.mj_forward(model, data)
 print(data.site("tcp").xpos, data.joint("pinion_joint").qpos[0])
 ```
 
-`select()` accepts `d405`, `d435i`, `gemini2` and `uvc32`. See the [mounting frames and assembly images](cameras/README.md). UVC32 models the ET-S231 board on the official mount. Calibrate the optical parameters on the device.
+`select()` accepts `d405`, `d435i`, `gemini2` and `uvc32`. See the [mounting frames and assembly images](../Camera/README.md). UVC32 models the ET-S231 board on the official mount. Calibrate the optical parameters on the device.
 
 ## Joint frames and limits
 
-The mounting-hole pattern in the [official STEP assembly](https://github.com/Seeed-Projects/reBot-DevArm/blob/12bd0fb5fc7aeb0eb3539bb0bf3e4b8de6fb0b4e/hardware/reBot_B601_RS/reBot_B601_RS_v1.0_20260625.step) defines the base XY origin. J1 rotates about −Z through `(0, 0, 75) mm`. The previous axis was about 1.045 mm off the motor centre. The corrected frame includes the transformed `link1` centre of mass, J2 origin and local meshes. Measured masses and inertia tensors about the centres of mass are unchanged. J2–J6 use the refined assembly dimensions and rotations. Both formats set the J2 and J3 lower limits to 0 rad.
+The mounting-hole pattern in the [official STEP assembly](https://github.com/Seeed-Projects/reBot-DevArm/blob/a5dc7d8b2c822d90ede0bb0dd4796822a998216d/hardware/reBot_B601_RS/reBot_B601_RS_v1.0_20260625.step) defines the base XY origin. J1 rotates about −Z through `(0, 0, 75) mm`. The previous axis was about 1.045 mm off the motor centre. The corrected frame includes the transformed `link1` centre of mass, J2 origin and local meshes. Measured masses and inertia tensors about the centres of mass are unchanged. J2–J6 use the refined assembly dimensions and rotations. Both formats set the J2 and J3 lower limits to 0 rad.
 
-In the v1.0 STEP assembly, four holes on the negative-Z `link2` plate (`2-LINK-2_3`) sit 11 mm below their screw axes. The [exporter](tools/rs_geometry.py) turns this plate 180° about the STEP Z axis through the midpoint between J2 and J3 before building the visual and collision meshes. The printed cover and opposite plate stay in place. The correction is skipped for an aligned plate. The [regression test](tests/test_joint_frames.py) checks both hole patterns, the cover fit and the collision surfaces.
+In the v1.0 STEP assembly, four holes on the negative-Z `link2` plate (`2-LINK-2_3`) sit 11 mm below their screw axes. The [exporter](../tools/rs_geometry.py) turns this plate 180° about the STEP Z axis through the midpoint between J2 and J3 before building the visual and collision meshes. The printed cover and opposite plate stay in place. The correction is skipped for an aligned plate. The [regression test](../tests/test_rs_joint_frames.py) checks both hole patterns, the cover fit and the collision surfaces.
 
 - At zero joint angles the TCP is at `(301.710, 0, 217.746134) mm` in the base frame. Recheck saved Cartesian targets and hand–eye calibration, particularly for large J1 rotations.
 - URDF mass totals 6.5503 kg. Each 55.9 g finger includes 43.9 g of metal and 12.0 g of printed parts. MuJoCo splits the existing 1 g of numerical proxy mass evenly between the coupler and the pinion.
@@ -62,22 +59,22 @@ Each finger moves 0–50 mm, giving a nominal 0–100 mm opening. URDF uses `pin
 | --- | ---: | --- |
 | Base and six links | 379 | [arm.xml](meshes/collision/arm.xml) |
 | Palm, fingers and racks | 113 | [gripper.xml](meshes/collision/gripper.xml) |
-| Four wrist camera assemblies | 120 | [cameras.xml](meshes/collision/cameras.xml), with 25 / 38 / 38 / 19 active by model |
+| Four wrist camera assemblies | 120 | [cameras.xml](../Camera/meshes/collision/cameras.xml), with 25 / 38 / 38 / 19 active by model |
 
 [Gripper hulls](images/rs-gripper-contacts.png) · [Wrist camera hulls](images/rs-wrist-contacts.png)
 
-D435i and Gemini 2 share the mount meshes. The [FCL scan](tools/check_rs_contacts.py) compares MuJoCo hull contacts with triangle intersections between pairs of parts.
+D435i and Gemini 2 share the mount meshes. The [FCL scan](../tools/check_rs_contacts.py) compares MuJoCo hull contacts with triangle intersections between pairs of parts.
 
 | Static poses | Pair checks | Hull only | Surface only |
 | --- | ---: | ---: | ---: |
 | 22,500 used for tuning and regression | 1,327,500 | 0 | 0 |
 | 10,000 used to check the J3 clamp | 590,000 | 11 | 0 |
 
-**J3 clamp clearance** The hulls follow the 1 mm fillets at both tab roots in the STEP assembly. At the former false positive, the clamp now clears the base plate by about 0.155 mm. Decreasing J3 by 0.001 rad brings the two into contact, as checked by the [regression test](tests/test_arm_contacts.py).
+**J3 clamp clearance** The hulls follow the 1 mm fillets at both tab roots in the STEP assembly. At the former false positive, the clamp now clears the base plate by about 0.155 mm. Decreasing J3 by 0.001 rad brings the two into contact, as checked by the [regression test](../tests/test_rs_arm_contacts.py).
 
 The remaining 11 pair differences occur in 10 poses with other intersecting parts. The overall self-collision decisions agreed for each of the four cameras. Static surface checks do not cover full containment, continuous motion or manufacturing tolerances.
 
-With `python-fcl`, `mujoco` and `numpy` installed, run `python3 tools/check_rs_contacts.py --tools --seed 1227016 --samples 10000` from `RS/` to repeat the J3 scan.
+With `python-fcl`, `mujoco` and `numpy` installed, run `python3 tools/check_rs_contacts.py --tools --seed 1227016 --samples 10000` from `reBot_Arm_description/` to repeat the J3 scan.
 
 ## Updating and checking the package
 
@@ -104,13 +101,13 @@ flowchart TD
 
 </details>
 
-`config/rs_model.json` stores joint frames, inertial data and colours. `config/rs_step.json` records occurrences, hulls, pitch and the STEP checksum. Both exporters read this shared data directly. The original [SolidWorks CSV](urdf/ReBot_Arm_RS.csv) retains the upstream coordinates to identify legacy fields on URDF import.
+`config/rs_model.json` stores joint frames, inertial data and colours. `config/rs_step.json` records occurrences, hulls, pitch and the STEP checksum. Both exporters read this shared data directly. The original [SolidWorks CSV](urdf/reBot_Arm_RS.csv) retains the upstream coordinates to identify legacy fields on URDF import.
 
-Run these commands in `RS/`. The first check uses only the Python standard library.
+Run these commands in `reBot_Arm_description/`. The first check uses only the Python standard library.
 
 ```bash
 python3 tools/build_rs_finishes.py --check
-python3 -m pip install mujoco==4.2.0 numpy scipy pytest
+python3 -m pip install mujoco numpy scipy pytest
 python3 -m pytest -q tests
 ```
 
@@ -118,10 +115,8 @@ The following checks use the CAD and camera build dependencies. Omit `--check` t
 
 ```bash
 python3 -m pip install cadquery-ocp-novtk==8.0.1.1.0 numpy scipy pycollada
-python3 tools/build_rs_finishes.py /path/to/reBot_B601_RS_v1.0_20260625.step --check
+python3 tools/build_rs_finishes.py ../hardware/reBot_B601_RS/reBot_B601_RS_v1.0_20260625.step --check
 python3 tools/build_wrist_cameras.py --check
 ```
 
-The CAD and camera rebuild checks compare bytes. Platform and library differences can change coplanar triangulation, face order or the last digits of floating-point values. To verify the distributed files against their hashes, run `python3 tools/verify_models.py` from the repository root.
-
-The visual meshes and collision XML replace the old `meshes/shared/` and `meshes/mujoco_collision/` folders. The camera configuration is now [config/wrist_cameras.json](config/wrist_cameras.json). Upgrade the full directory together. Access joints by name in external applications because the passive pinion changes the length of `qpos`. In a full checkout you can also [verify both arms](../README_en.md#mujoco).
+See [Camera/config/wrist_cameras.json](../Camera/config/wrist_cameras.json) for the shared calibration. The grasp scene matches the RS digital twin’s 70° overhead view, elliptic friction cone and grasp object contact parameters. Update `RS/` and `Camera/` together and use named joints.
